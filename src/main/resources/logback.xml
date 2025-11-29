@@ -1,0 +1,24 @@
+<configuration>
+
+  <!-- Console appender -->
+  <appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
+    <encoder>
+      <pattern>%d{HH:mm:ss.SSS} %-5level [%thread] %logger{36} - %msg%n</pattern>
+    </encoder>
+  </appender>
+
+  <!-- Reduce noisy libraries -->
+  <logger name="org.hibernate.SQL" level="WARN" />                     <!-- don't show SQL by default -->
+  <logger name="org.hibernate.type.descriptor.sql.BasicBinder" level="WARN" />
+
+  <logger name="com.zaxxer.hikari" level="WARN" />                    <!-- Hikari pool messages -->
+  <logger name="org.postgresql" level="WARN" />                       <!-- Postgres JDBC driver -->
+
+  <!-- INFO by default -->
+  <logger name="com.financetracker" level="INFO" />
+
+  <!-- Root logger -->
+  <root level="INFO">
+    <appender-ref ref="CONSOLE" />
+  </root>
+</configuration>
