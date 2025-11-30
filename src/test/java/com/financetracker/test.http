@@ -1,0 +1,39 @@
+### Create User
+POST http://localhost:8080/api/users
+Content-Type: application/json
+
+{
+  "username": "bob"
+}
+
+### Create Tag
+POST http://localhost:8080/api/tags
+Content-Type: application/json
+
+{
+  "name": "food"
+}
+
+### Create Payment (auto-create missing tags)
+POST http://localhost:8080/api/payments
+Content-Type: application/json
+
+{
+  "userId": 16,
+  "amount": 50,
+  "tagNames": ["car"]
+}
+
+### Add a Tag to Payment
+POST http://localhost:8080/api/payments/3/tags
+Content-Type: application/json
+
+{
+  "name": "restaurant"
+}
+
+### Get Payment
+GET http://localhost:8080/api/payments/1
+
+### Get spending by each user's tag
+GET http://localhost:8080/api/users/16/spending-by-tag

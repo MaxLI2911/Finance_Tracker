@@ -6,7 +6,15 @@
 
   <groupId>com.financetracker</groupId>
   <artifactId>finance-tracker</artifactId>
-  <version>1.0-SNAPSHOT</version>
+  <version>1.0.0</version>
+
+  <!-- Spring Boot parent (manages versions) -->
+  <parent>
+    <groupId>org.springframework.boot</groupId>
+    <artifactId>spring-boot-starter-parent</artifactId>
+    <version>3.2.6</version> <!-- pick a stable recent version -->
+    <relativePath/>
+  </parent>
 
   <properties>
     <maven.compiler.source>21</maven.compiler.source>
@@ -16,26 +24,21 @@
   </properties>
 
   <dependencies>
-    <!-- Hibernate core -->
+    <!-- Spring Boot web starter -->
     <dependency>
-      <groupId>org.hibernate.orm</groupId>
-      <artifactId>hibernate-core</artifactId>
-      <version>7.1.10.Final</version>   <!-- example stable version -->
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-web</artifactId>
     </dependency>
 
-    <!-- Jakarta Persistence API -->
+    <!-- Spring Data JPA -->
     <dependency>
-      <groupId>jakarta.persistence</groupId>
-      <artifactId>jakarta.persistence-api</artifactId>
-      <version>3.2.0</version>
-      <scope>compile</scope>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-data-jpa</artifactId>
     </dependency>
 
-    <!-- HikariCP connection pool -->
     <dependency>
-      <groupId>com.zaxxer</groupId>
-      <artifactId>HikariCP</artifactId>
-      <version>5.0.1</version>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-actuator</artifactId>
     </dependency>
 
     <!-- PostgreSQL JDBC driver -->
@@ -45,14 +48,6 @@
       <version>42.6.0</version>
     </dependency>
 
-    <!-- JUnit 5 - for creating tests -->
-    <dependency>
-      <groupId>org.junit.jupiter</groupId>
-      <artifactId>junit-jupiter</artifactId>
-      <version>5.10.0</version>
-      <scope>test</scope>
-    </dependency>
-
     <!-- Flyway - for managing migrations -->
     <dependency>
       <groupId>org.flywaydb</groupId>
@@ -60,6 +55,7 @@
       <version>9.20.0</version>
     </dependency>
 
+    <!-- Lombok -->
     <dependency>
       <groupId>org.projectlombok</groupId>
       <artifactId>lombok</artifactId>
@@ -67,23 +63,30 @@
       <scope>provided</scope>
     </dependency>
 
-    <!-- Logging facade -->
+    <!-- Testing: Spring Boot test (includes JUnit 5) -->
     <dependency>
-        <groupId>org.slf4j</groupId>
-        <artifactId>slf4j-api</artifactId>
-        <version>2.0.9</version>
-    </dependency>
-
-    <!-- Logging implementation -->
-    <dependency>
-        <groupId>ch.qos.logback</groupId>
-        <artifactId>logback-classic</artifactId>
-        <version>1.4.12</version>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-test</artifactId>
+      <scope>test</scope>
     </dependency>
   </dependencies>
 
   <build>
     <plugins>
+      <!-- Spring Boot maven plugin: runs and packages the executable jar -->
+      <plugin>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-maven-plugin</artifactId>
+      </plugin>
+
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-compiler-plugin</artifactId>
+        <configuration>
+            <release>${java.version}</release>
+        </configuration>
+      </plugin>
+
       <!-- Allows mvn exec:java -Dexec.mainClass=com.example.App -->
       <plugin>
         <groupId>org.codehaus.mojo</groupId>
@@ -92,13 +95,6 @@
         <configuration>
           <mainClass>com.financetracker.App</mainClass>
         </configuration>
-      </plugin>
-
-      <!-- For running tests (potentially unnecessary) -->
-      <plugin>
-        <groupId>org.apache.maven.plugins</groupId>
-        <artifactId>maven-surefire-plugin</artifactId>
-        <version>3.1.2</version>
       </plugin>
 
       <plugin>
