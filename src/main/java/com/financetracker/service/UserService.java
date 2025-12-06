@@ -22,8 +22,8 @@ public class UserService {
         if (repo.findByUsername(u.getUsername()).isPresent()) {
             throw new ConflictException("Username already exists");
         }
-        repo.save(UserDTO.toUser(u));
-        return u;
+        User nu = repo.save(UserDTO.toUser(u));
+        return UserDTO.from(nu);
     }
 
     public UserDTO update(Long id, UserDTO data) {
@@ -34,7 +34,7 @@ public class UserService {
             .orElseThrow(() -> new ResourceNotFoundException("User not found"));
         u.setUsername(data.getUsername());
         repo.save(u);
-        return data;
+        return UserDTO.from(u);
     }
 
     public UserDTO get(Long id) {

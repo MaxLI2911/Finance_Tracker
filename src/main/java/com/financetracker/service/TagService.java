@@ -21,8 +21,8 @@ public class TagService {
         if (repo.findByName(t.getName()).isPresent()) {
             throw new ConflictException("Tag name already exists");
         }
-        repo.save(TagDTO.toTag(t));
-        return t;
+        Tag nt = repo.save(TagDTO.toTag(t));
+        return TagDTO.from(nt);
     }
 
     public TagDTO update(Long id, TagDTO data) {
@@ -33,7 +33,7 @@ public class TagService {
             .orElseThrow(() -> new ResourceNotFoundException("Tag not found"));
         t.setName(data.getName());
         repo.save(t);
-        return data;
+        return TagDTO.from(t);
     }
 
     public TagDTO get(Long id) {
