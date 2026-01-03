@@ -9,16 +9,13 @@ import lombok.Setter;
 
 import java.math.BigDecimal;
 import java.time.OffsetDateTime;
-import java.util.Set;
-
-import java.util.HashSet;
 
 @Getter @Setter
 @NoArgsConstructor
 @EqualsAndHashCode(onlyExplicitlyIncluded = true)
 @Entity
-@Table(name = "payments")
-public class Payment {
+@Table(name = "Transactions")
+public class Transaction {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @EqualsAndHashCode.Include
@@ -28,19 +25,21 @@ public class Payment {
     @JoinColumn(name = "user_id", nullable = false)
     private User user;
 
+    @ManyToOne(optional = false, fetch = FetchType.LAZY)
+    @JoinColumn(name = "tag_id", nullable = false)
+    private Tag tag;
+
     @Column(nullable = false, precision = 12, scale = 2)
     private BigDecimal amount;
 
+    @Column(name = "is_income", nullable = false)
+    private Boolean isIncome;
+
+    @Column
+    private String description;
+
     @Column(name = "date", columnDefinition = "timestamptz")
     private OffsetDateTime date = OffsetDateTime.now();
-
-    @ManyToMany(cascade = {CascadeType.PERSIST, CascadeType.MERGE})
-    @JoinTable(
-      name = "payment_tags",
-      joinColumns = @JoinColumn(name = "payment_id"),
-      inverseJoinColumns = @JoinColumn(name = "tag_id")
-    )
-    private Set<Tag> tags = new HashSet<>();
 
     @PrePersist
     protected void onCreate() {

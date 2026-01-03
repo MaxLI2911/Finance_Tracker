@@ -7,9 +7,8 @@ import lombok.AllArgsConstructor;
 
 @Data
 @AllArgsConstructor
-public class TagSpendingDTO {
+public class TagGroupDTO {
     private Long tagId;
     private String tagName;
-    private Long count;
-    private BigDecimal total;
+    private BigDecimal amount;
 }

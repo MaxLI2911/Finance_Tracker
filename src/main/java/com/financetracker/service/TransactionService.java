@@ -1,0 +1,113 @@
+package com.financetracker.service;
+
+import java.util.List;
+import java.util.Optional;
+import java.util.stream.Collectors;
+
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import com.financetracker.model.Transaction;
+import com.financetracker.model.Tag;
+import com.financetracker.model.User;
+import com.financetracker.dto.TagGroupDTO;
+import com.financetracker.dto.TagGroupRequest;
+import com.financetracker.dto.TransactionDTO;
+import com.financetracker.repo.TransactionRepository;
+import com.financetracker.repo.TagRepository;
+
+@Service
+public class TransactionService {
+    private final TransactionRepository transactionRepo;
+    private final TagRepository tagRepo;
+
+    public TransactionService(TransactionRepository transactionRepo, TagRepository tagRepo) {
+        this.transactionRepo = transactionRepo;
+        this.tagRepo = tagRepo;
+    }
+
+    @Transactional
+    public Tag getOrCreateTag(User user, String name) {
+        return tagRepo.findByUserAndName(user, name)
+            .orElseGet(() -> {
+                Tag tag = new Tag();
+                tag.setName(name);
+                tag.setUser(user);
+                return tagRepo.save(tag);
+            });
+    }
+
+    @Transactional
+    public TransactionDTO create(User user, TransactionDTO dto) {
+        if (dto.getId() != null) {
+            throw new BadRequestException("Transaction ID must be null when creating");
+        }
+        if (transactionRepo.findByUserAndDate(user, dto.getDate()).isPresent()) {
+            throw new ConflictException("Transaction date already exists");
+        }
+        Tag tag = getOrCreateTag(user, dto.getTagName());
+        Transaction saved = transactionRepo.save(TransactionDTO.toTransaction(dto, user, tag));
+        return TransactionDTO.from(saved);
+    }
+
+    @Transactional
+    public TransactionDTO update(User user, TransactionDTO dto) {
+        // 1) Date conflict check: allow same Transaction to keep its date
+        Optional<Transaction> byDate = transactionRepo.findByUserAndDate(user, dto.getDate());
+        if (byDate.isPresent() && !byDate.get().getId().equals(dto.getId())) {
+            throw new ConflictException("Transaction date already exists");
+        }
+
+        // 2) Load Transaction and user
+        Transaction p = transactionRepo.findByUserAndId(user, dto.getId())
+                .orElseThrow(() -> new ResourceNotFoundException("Transaction not found"));
+
+        // 3) Update fields
+        p.setUser(user);
+        p.setAmount(dto.getAmount());
+        p.setDate(dto.getDate());
+        p.setIsIncome(dto.getIsIncome());
+        p.setDescription(dto.getDescription());
+        p.setTag(getOrCreateTag(user, dto.getTagName()));
+
+        // 5) Save and return DTO
+        Transaction saved = transactionRepo.save(p);
+        return TransactionDTO.from(saved);
+    }
+
+    public TransactionDTO get(User user, Long id) {
+        return TransactionDTO.from(transactionRepo.findByUserAndId(user, id)
+            .orElseThrow(() -> new ResourceNotFoundException("Transaction not found")));
+    }
+
+    public List<TransactionDTO> getAll(User user) {
+        return transactionRepo.findAllByUser(user).stream().map(p -> TransactionDTO.from(p)).collect(Collectors.toList());
+    }
+
+    @Transactional
+    public void delete(User user, Long id) {
+        transactionRepo.deleteByUserAndId(user, id);
+    }
+
+    @Transactional
+    public TransactionDTO setTag(User user, Long TransactionId, Long tagId) {
+        Transaction p = transactionRepo.findByUserAndId(user, TransactionId)
+                .orElseThrow(() -> new ResourceNotFoundException("Transaction not found"));
+
+        Tag tag = tagRepo.findByUserAndId(user, tagId)
+                .orElseThrow(() -> new ResourceNotFoundException("Tag not found"));
+
+        p.setTag(tag);
+
+        Transaction saved = transactionRepo.save(p);
+        return TransactionDTO.from(saved);
+    }
+
+    public List<TagGroupDTO> getSpendingsPerTag(User user, TagGroupRequest request) {
+        return transactionRepo.findSpendingsByUserGroupedByTag(user, request.getYear(), request.getMonth());
+    }
+
+    public List<TagGroupDTO> getEarningsPerTag(User user, TagGroupRequest request) {
+        return transactionRepo.findEarningsByUserGroupedByTag(user, request.getYear(), request.getMonth());
+    }
+}

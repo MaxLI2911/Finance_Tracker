@@ -1,7 +1,9 @@
 package com.financetracker.dto;
 
 import com.financetracker.model.Tag;
+import com.financetracker.model.User;
 
+import lombok.AllArgsConstructor;
 import lombok.Data;
 
 @Data
@@ -16,10 +18,11 @@ public class TagDTO {
         return tagDTO;
     }
 
-    public static Tag toTag(TagDTO tagDTO) {
+    public static Tag toTag(TagDTO tagDTO, User user) {
         Tag tag = new Tag();
         tag.setId(tagDTO.getId());
         tag.setName(tagDTO.getName());
+        tag.setUser(user);
         return tag;
     }
 }

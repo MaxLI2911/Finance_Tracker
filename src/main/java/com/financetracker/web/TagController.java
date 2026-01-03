@@ -2,6 +2,7 @@ package com.financetracker.web;
 
 import java.util.List;
 
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -12,6 +13,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.financetracker.dto.TagDTO;
+import com.financetracker.model.User;
 import com.financetracker.service.TagService;
 
 @RestController
@@ -24,28 +26,31 @@ public class TagController {
     }
 
     @PostMapping
-    public TagDTO create(@RequestBody TagDTO t) {
-        return service.create(t);
+    public TagDTO create(@AuthenticationPrincipal User user, @RequestBody TagDTO dto) {
+        return service.create(user, dto);
     }
 
     @GetMapping("/{id}")
-    public TagDTO get(@PathVariable Long id) {
-        return service.get(id);
+    public TagDTO get(@AuthenticationPrincipal User user, @PathVariable Long id) {
+        return service.get(user, id);
     }
 
-    @GetMapping("/")
-    public List<TagDTO> getAll() {
-        return service.getAll();
+    @GetMapping
+    public List<TagDTO> getAll(@AuthenticationPrincipal User user) {
+        return service.getAll(user);
     }
 
-    @PutMapping("/{id}")
-    public TagDTO update(@PathVariable Long id, @RequestBody TagDTO t) {
-        return service.update(id, t);
+    @PutMapping
+    public TagDTO update(
+        @AuthenticationPrincipal User user,
+        @RequestBody TagDTO dto
+    ) {
+        return service.update(user, dto);
     }
 
     @DeleteMapping("/{id}")
-    public void delete(@PathVariable Long id) {
-        service.delete(id);
+    public void delete(@AuthenticationPrincipal User user, @PathVariable Long id) {
+        service.delete(user, id);
     }
 }
 

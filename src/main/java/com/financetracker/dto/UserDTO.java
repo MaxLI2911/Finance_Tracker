@@ -16,10 +16,11 @@ public class UserDTO {
         return userDTO;
     }
 
-    public static User toUser(UserDTO userDTO) {
+    public static User toUser(UserDTO userDTO, String password) {
         User user = new User();
-        user.setId(user.getId());
+        user.setId(userDTO.getId());
         user.setUsername(userDTO.getUsername());
+        user.setPassword(password);
         return user;
     }
 }

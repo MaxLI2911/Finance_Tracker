@@ -6,6 +6,7 @@ import java.util.stream.Collectors;
 import org.springframework.stereotype.Service;
 
 import com.financetracker.model.Tag;
+import com.financetracker.model.User;
 import com.financetracker.dto.TagDTO;
 import com.financetracker.repo.TagRepository;
 
@@ -17,35 +18,38 @@ public class TagService {
         this.repo = repo;
     }
 
-    public TagDTO create(TagDTO t) {
-        if (repo.findByName(t.getName()).isPresent()) {
+    public TagDTO create(User user, TagDTO dto) {
+        if (dto.getId() != null) {
+            throw new BadRequestException("Tag ID must be null when creating");
+        }
+        if (repo.findByUserAndName(user, dto.getName()).isPresent()) {
             throw new ConflictException("Tag name already exists");
         }
-        Tag nt = repo.save(TagDTO.toTag(t));
-        return TagDTO.from(nt);
+        Tag t = repo.save(TagDTO.toTag(dto, user));
+        return TagDTO.from(t);
     }
 
-    public TagDTO update(Long id, TagDTO data) {
-        if (repo.findByName(data.getName()).isPresent()) {
+    public TagDTO update(User user, TagDTO dto) {
+        if (repo.findByUserAndName(user, dto.getName()).isPresent()) {
             throw new ConflictException("Tag name already exists");
         }
-        Tag t = repo.findById(id)
+        Tag t = repo.findByUserAndId(user, dto.getId())
             .orElseThrow(() -> new ResourceNotFoundException("Tag not found"));
-        t.setName(data.getName());
+        t.setName(dto.getName());
         repo.save(t);
         return TagDTO.from(t);
     }
 
-    public TagDTO get(Long id) {
-        return TagDTO.from(repo.findById(id)
+    public TagDTO get(User user, Long id) {
+        return TagDTO.from(repo.findByUserAndId(user, id)
             .orElseThrow(() -> new ResourceNotFoundException("Tag not found")));
     }
 
-    public List<TagDTO> getAll() {
-        return repo.findAll().stream().map(t -> TagDTO.from(t)).collect(Collectors.toList());
+    public List<TagDTO> getAll(User user) {
+        return repo.findAllByUser(user).stream().map(t -> TagDTO.from(t)).collect(Collectors.toList());
     }
 
-    public void delete(Long id) {
-        repo.deleteById(id);
+    public void delete(User user, Long id) {
+        repo.deleteByUserAndId(user, id);
     }
 }
