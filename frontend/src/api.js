@@ -24,3 +24,15 @@ export const getTransactions = async (token) => {
   });
   return res.json();
 };
+
+export const createTransaction = async (token, transaction) => {
+  const res = await fetch(`${API_BASE}/api/transactions`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "Authorization": `Bearer ${token}`,
+    },
+    body: JSON.stringify(transaction),
+  });
+  return res.json();
+};
