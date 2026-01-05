@@ -32,6 +32,17 @@ export default function App() {
     localStorage.removeItem("token");
   };
 
+  const handleDeleteTransaction = async (id) => {
+    try {
+      await deleteTransaction(token, id);
+      setRefreshKey(prev => prev + 1); // Перезагружаем список через useEffect
+    } catch (err) {
+      alert("Failed to delete: " + err.message);
+    }
+  };
+
+  <Transactions transactions={transactions} onDelete={handleDeleteTransaction} />
+
   return (
       <div className="p-8 font-sans max-w-3xl mx-auto bg-gray-50 min-h-screen">
         <h1 className="text-3xl font-bold mb-6 text-gray-800">Finance Tracker</h1>

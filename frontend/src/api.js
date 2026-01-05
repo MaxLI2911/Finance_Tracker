@@ -46,3 +46,15 @@ export const createTransaction = async (token, transaction) => {
   });
   return handleResponse(res);
 };
+
+export const deleteTransaction = async (token, id) => {
+  const res = await fetch(`${API_BASE}/api/transactions/${id}`, {
+    method: "DELETE",
+    headers: { Authorization: `Bearer ${token}` },
+  });
+
+  if (!res.ok) {
+    const errorData = await res.json().catch(() => ({}));
+    throw new Error(errorData.message || `Error ${res.status}`);
+  }
+};

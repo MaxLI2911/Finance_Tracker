@@ -1,4 +1,22 @@
-export default function Transactions({ transactions }) {
+import { useState } from "react";
+
+export default function Transactions({ transactions, onDelete }) {
+    const [isModalOpen, setIsModalOpen] = useState(false);
+    const [selectedId, setSelectedId] = useState(null);
+
+    const openModal = (id) => {
+        setSelectedId(id);
+        setIsModalOpen(true);
+    };
+
+    const confirmDelete = () => {
+        if (selectedId) {
+            onDelete(selectedId);
+            setIsModalOpen(false);
+            setSelectedId(null);
+        }
+    };
+
     return (
         <div className="mt-6">
             <h2 className="text-xl font-semibold mb-4 text-gray-700">Recent Transactions</h2>
@@ -9,12 +27,13 @@ export default function Transactions({ transactions }) {
                         <th className="p-4 text-left text-xs font-bold text-gray-500 uppercase">Date</th>
                         <th className="p-4 text-left text-xs font-bold text-gray-500 uppercase">Tag & Description</th>
                         <th className="p-4 text-right text-xs font-bold text-gray-500 uppercase">Sum</th>
+                        <th className="p-4 text-center text-xs font-bold text-gray-500 uppercase">Actions</th>
                     </tr>
                     </thead>
                     <tbody className="divide-y divide-gray-100">
                     {[...transactions].reverse().map((t) => (
                         <tr key={t.id} className="hover:bg-gray-50 transition">
-                            <td className="p-4 text-sm text-gray-500 whitespace-nowrap">{t.date}</td>
+                            <td className="p-4 text-sm text-gray-500 whitespace-nowrap">{t.date.split('T')[0]}</td>
                             <td className="p-4">
                                 <div className="text-sm font-bold text-gray-800">{t.tagName}</div>
                                 <div className="text-xs text-gray-400">{t.description}</div>
@@ -22,11 +41,45 @@ export default function Transactions({ transactions }) {
                             <td className={`p-4 text-sm text-right font-black ${t.isIncome ? 'text-green-600' : 'text-red-500'}`}>
                                 {t.isIncome ? '+' : '-'}{t.amount.toLocaleString()} $
                             </td>
+                            <td className="p-4 text-center">
+                                <button
+                                    onClick={() => openModal(t.id)}
+                                    className="text-red-400 hover:text-red-600 transition p-1"
+                                    title="Delete"
+                                >
+                                    <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                                    </svg>
+                                </button>
+                            </td>
                         </tr>
                     ))}
                     </tbody>
                 </table>
             </div>
+
+            {isModalOpen && (
+                <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+                    <div className="bg-white p-6 rounded-xl shadow-xl max-w-sm w-full mx-4">
+                        <h3 className="text-lg font-bold text-gray-900 mb-2">Confirm Delete</h3>
+                        <p className="text-gray-600 mb-6">Are you sure you want to delete this transaction? This action cannot be undone.</p>
+                        <div className="flex justify-end gap-3">
+                            <button
+                                onClick={() => setIsModalOpen(false)}
+                                className="px-4 py-2 text-gray-500 hover:text-gray-700 font-medium transition"
+                            >
+                                Cancel
+                            </button>
+                            <button
+                                onClick={confirmDelete}
+                                className="px-4 py-2 bg-red-500 hover:bg-red-600 text-white rounded-lg font-medium transition"
+                            >
+                                Delete
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
         </div>
     );
 }
