@@ -2,10 +2,12 @@ const API_BASE = "http://localhost:8080";
 
 const handleResponse = async (res) => {
   if (!res.ok) {
-    // Пытаемся получить сообщение об ошибке от сервера
     const errorData = await res.json().catch(() => ({}));
-    const message = errorData.message || `Error ${res.status}: ${res.statusText}`;
-    throw new Error(message);
+    throw new Error(errorData.message || `Error ${res.status}`);
+  }
+  const contentType = res.headers.get("content-type");
+  if (res.status === 204 || !contentType || !contentType.includes("application/json")) {
+    return {};
   }
   return res.json();
 };
@@ -52,9 +54,5 @@ export const deleteTransaction = async (token, id) => {
     method: "DELETE",
     headers: { Authorization: `Bearer ${token}` },
   });
-
-  if (!res.ok) {
-    const errorData = await res.json().catch(() => ({}));
-    throw new Error(errorData.message || `Error ${res.status}`);
-  }
+  return handleResponse(res);
 };
