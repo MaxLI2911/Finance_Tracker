@@ -1,12 +1,22 @@
 const API_BASE = "http://localhost:8080";
 
+const handleResponse = async (res) => {
+  if (!res.ok) {
+    // Пытаемся получить сообщение об ошибке от сервера
+    const errorData = await res.json().catch(() => ({}));
+    const message = errorData.message || `Error ${res.status}: ${res.statusText}`;
+    throw new Error(message);
+  }
+  return res.json();
+};
+
 export const register = async (username, password) => {
   const res = await fetch(`${API_BASE}/auth/register`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ username, password }),
   });
-  return res.json();
+  return handleResponse(res);
 };
 
 export const login = async (username, password) => {
@@ -15,14 +25,14 @@ export const login = async (username, password) => {
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ username, password }),
   });
-  return res.json(); // should return { token: "..." }
+  return handleResponse(res);
 };
 
 export const getTransactions = async (token) => {
   const res = await fetch(`${API_BASE}/api/transactions`, {
     headers: { Authorization: `Bearer ${token}` },
   });
-  return res.json();
+  return handleResponse(res);
 };
 
 export const createTransaction = async (token, transaction) => {
@@ -34,5 +44,5 @@ export const createTransaction = async (token, transaction) => {
     },
     body: JSON.stringify(transaction),
   });
-  return res.json();
+  return handleResponse(res);
 };

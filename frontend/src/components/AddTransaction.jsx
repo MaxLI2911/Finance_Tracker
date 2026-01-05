@@ -7,23 +7,32 @@ export default function AddTransaction({ token, onTransactionAdded }) {
     const [description, setDescription] = useState("");
     const [isIncome, setIsIncome] = useState(false);
     const [date, setDate] = useState(new Date().toISOString().split("T")[0]);
+    const [error, setError] = useState("");
 
     const handleSubmit = async (e) => {
         e.preventDefault();
-        const newTransaction = {
-            amount: parseFloat(amount),
-            tagName,
-            description,
-            isIncome,
-            date,
-        };
+        setError("");
 
-        await createTransaction(token, newTransaction); //
+        try {
+            // Исправляем формат даты для OffsetDateTime на бэкенде
+            const fullDate = new Date(date).toISOString();
 
-        setAmount("");
-        setTagName("");
-        setDescription("");
-        if (onTransactionAdded) onTransactionAdded();
+            const newTransaction = {
+                amount: Number(amount),
+                tagName: tagName,
+                description: description,
+                isIncome: isIncome,
+                date: fullDate
+            };
+
+            await createTransaction(token, newTransaction);
+            setAmount("");
+            setTagName("");
+            setDescription("");
+            if (onTransactionAdded) onTransactionAdded();
+        } catch (err) {
+            setError(err.message);
+        }
     };
 
     return (
@@ -48,6 +57,12 @@ export default function AddTransaction({ token, onTransactionAdded }) {
                 </div>
             </div>
 
+            {error && (
+                <div className="mb-4 p-3 bg-red-50 border border-red-200 text-red-600 rounded-lg text-sm">
+                    <strong>Transaction Error:</strong> {error}
+                </div>
+            )}
+
             <form onSubmit={handleSubmit} className="space-y-4">
                 <div className="flex flex-row items-end gap-3">
                     <div className="flex flex-col flex-1">
@@ -57,24 +72,24 @@ export default function AddTransaction({ token, onTransactionAdded }) {
                             placeholder="0.00"
                             className="border border-gray-300 p-2 rounded-lg h-10 w-full focus:ring-2 focus:ring-blue-500 outline-none transition"
                             value={amount}
-                            onChange={e => setAmount(e.target.value)}
+                            onChange={e => {setAmount(e.target.value); setError("");}}
                             required
                         />
                     </div>
 
                     <div className="flex flex-col flex-1">
-                        <label className="text-xs font-medium text-gray-500 mb-1 ml-1">Tag (Category)</label>
+                        <label className="text-xs font-medium text-gray-500 mb-1 ml-1">Tag</label>
                         <input
                             type="text"
-                            placeholder="e.g. Shopping"
+                            placeholder="Category"
                             className="border border-gray-300 p-2 rounded-lg h-10 w-full focus:ring-2 focus:ring-blue-500 outline-none transition"
                             value={tagName}
-                            onChange={e => setTagName(e.target.value)}
+                            onChange={e => {setTagName(e.target.value); setError("");}}
                             required
                         />
                     </div>
 
-                    <div className="flex flex-col flex-1">
+                    <div className="flex flex-col flex-[1.5]">
                         <label className="text-xs font-medium text-gray-500 mb-1 ml-1">Description</label>
                         <input
                             type="text"

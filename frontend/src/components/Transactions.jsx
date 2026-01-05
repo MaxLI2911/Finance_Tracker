@@ -20,7 +20,7 @@ export default function Transactions({ transactions }) {
                                 <div className="text-xs text-gray-400">{t.description}</div>
                             </td>
                             <td className={`p-4 text-sm text-right font-black ${t.isIncome ? 'text-green-600' : 'text-red-500'}`}>
-                                {t.isIncome ? '+' : '-'}{t.amount.toLocaleString()} ₽
+                                {t.isIncome ? '+' : '-'}{t.amount.toLocaleString()} $
                             </td>
                         </tr>
                     ))}
