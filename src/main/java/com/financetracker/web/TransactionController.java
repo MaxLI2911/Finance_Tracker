@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.financetracker.dto.MonthGroupDTO;
 import com.financetracker.dto.TagGroupDTO;
 import com.financetracker.dto.TagGroupRequest;
 import com.financetracker.dto.TransactionDTO;
@@ -35,7 +36,7 @@ public class TransactionController {
         return service.create(user, dto);
     }
 
-    @PostMapping("/{id}/tags/{tagId}")
+    @PostMapping("/{paymentId}/tags/{tagId}")
     public TransactionDTO setTag(
         @AuthenticationPrincipal User user,
         @PathVariable Long paymentId,
@@ -68,6 +69,22 @@ public class TransactionController {
         @RequestBody TagGroupRequest request
     ) {
         return service.getEarningsPerTag(user, request);
+    }
+
+    @GetMapping("/{year}/spendings")
+    public List<MonthGroupDTO> getSpendingsPerTag(
+        @AuthenticationPrincipal User user,
+        @PathVariable Integer year
+    ) {
+        return service.getSpendingsInYear(user, year);
+    }
+
+    @GetMapping("/{year}/earnings")
+    public List<MonthGroupDTO> getEarningsPerTag(
+        @AuthenticationPrincipal User user,
+        @PathVariable Integer year
+    ) {
+        return service.getEarningsInYear(user, year);
     }
 
     @PutMapping
