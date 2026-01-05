@@ -1,5 +1,6 @@
 package com.financetracker.repo;
 
+import com.financetracker.dto.MonthGroupDTO;
 import com.financetracker.dto.TagGroupDTO;
 import com.financetracker.dto.TagGroupRequest;
 import com.financetracker.model.Transaction;
@@ -7,6 +8,8 @@ import com.financetracker.model.User;
 
 import java.util.List;
 import java.util.Optional;
+import java.math.BigDecimal;
+import java.math.BigInteger;
 import java.time.OffsetDateTime;
 
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -26,12 +29,12 @@ public interface TransactionRepository extends JpaRepository<Transaction, Long> 
     FROM Transaction t
     WHERE t.user = :user
       AND t.isIncome = false
-      AND (:year IS NULL OR FUNCTION('year', t.date) = :year)
-      AND (:month IS NULL OR FUNCTION('month', t.date) = :month)
+      AND (:year IS NULL OR EXTRACT(YEAR FROM t.date) = :year)
+      AND (:month IS NULL OR EXTRACT(MONTH FROM t.date) = :month)
     GROUP BY t.tag.id, t.tag.name
     ORDER BY SUM(t.amount) DESC
     """)
-    List<TagGroupDTO> findSpendingsByUserGroupedByTag(@Param("user") User user, @Param("year") Long year, @Param("month") Long month);
+    List<TagGroupDTO> findSpendingsByUserGroupedByTag(@Param("user") User user, @Param("year") Integer year, @Param("month") Integer month);
 
     @Query("""
     SELECT new com.financetracker.dto.TagGroupDTO(
@@ -40,10 +43,36 @@ public interface TransactionRepository extends JpaRepository<Transaction, Long> 
     FROM Transaction t
     WHERE t.user = :user
       AND t.isIncome = true
-      AND (:year IS NULL OR FUNCTION('year', t.date) = :year)
-      AND (:month IS NULL OR FUNCTION('month', t.date) = :month)
+      AND (:year IS NULL OR EXTRACT(YEAR FROM t.date) = :year)
+      AND (:month IS NULL OR EXTRACT(MONTH FROM t.date) = :month)
     GROUP BY t.tag.id, t.tag.name
     ORDER BY SUM(t.amount) DESC
     """)
-    List<TagGroupDTO> findEarningsByUserGroupedByTag(@Param("user") User user, @Param("year") Long year, @Param("month") Long month);
+    List<TagGroupDTO> findEarningsByUserGroupedByTag(@Param("user") User user, @Param("year") Integer year, @Param("month") Integer month);
+
+    @Query("""
+    SELECT new com.financetracker.dto.MonthGroupDTO(
+        EXTRACT(MONTH FROM t.date), SUM(t.amount)
+    )
+    FROM Transaction t
+    WHERE t.user = :user
+      AND t.isIncome = false
+      AND EXTRACT(YEAR FROM t.date) = :year
+    GROUP BY EXTRACT(MONTH FROM t.date)
+    ORDER BY EXTRACT(MONTH FROM t.date) ASC
+    """)
+    List<MonthGroupDTO> findSpendingsByUserInYear(@Param("user") User user, @Param("year") Integer year);
+
+    @Query("""
+    SELECT new com.financetracker.dto.MonthGroupDTO(
+        EXTRACT(MONTH FROM t.date), SUM(t.amount)
+    )
+    FROM Transaction t
+    WHERE t.user = :user
+      AND t.isIncome = true
+      AND EXTRACT(YEAR FROM t.date) = :year
+    GROUP BY EXTRACT(MONTH FROM t.date)
+    ORDER BY EXTRACT(MONTH FROM t.date) ASC
+    """)
+    List<MonthGroupDTO> findEarningsByUserInYear(@Param("user") User user, @Param("year") Integer year);
 }

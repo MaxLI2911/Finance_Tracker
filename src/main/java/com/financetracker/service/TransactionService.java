@@ -10,6 +10,7 @@ import org.springframework.transaction.annotation.Transactional;
 import com.financetracker.model.Transaction;
 import com.financetracker.model.Tag;
 import com.financetracker.model.User;
+import com.financetracker.dto.MonthGroupDTO;
 import com.financetracker.dto.TagGroupDTO;
 import com.financetracker.dto.TagGroupRequest;
 import com.financetracker.dto.TransactionDTO;
@@ -109,5 +110,13 @@ public class TransactionService {
 
     public List<TagGroupDTO> getEarningsPerTag(User user, TagGroupRequest request) {
         return transactionRepo.findEarningsByUserGroupedByTag(user, request.getYear(), request.getMonth());
+    }
+
+    public List<MonthGroupDTO> getSpendingsInYear(User user, Integer year) {
+        return transactionRepo.findSpendingsByUserInYear(user, year);
+    }
+
+    public List<MonthGroupDTO> getEarningsInYear(User user, Integer year) {
+        return transactionRepo.findEarningsByUserInYear(user, year);
     }
 }

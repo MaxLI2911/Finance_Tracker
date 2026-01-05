@@ -6,6 +6,6 @@ import lombok.AllArgsConstructor;
 @Data
 @AllArgsConstructor
 public class TagGroupRequest {
-    private Long year;
-    private Long month;
+    private Integer year;
+    private Integer month;
 }

@@ -7,8 +7,10 @@ Content-Type: application/json
   "password": "superman"
 }
 
+### Log in
 POST http://localhost:8080/auth/login
 Content-Type: application/json
+Accept: application/json
 
 {
   "username": "Clark Kent",
@@ -18,36 +20,61 @@ Content-Type: application/json
 ### Create Tag
 POST http://localhost:8080/api/tags
 Content-Type: application/json
-Authorization: Bearer eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiLRjCIsImlhdCI6MTc2NzYzMTQ3MiwiZXhwIjoxNzY3NjM1MDcyfQ.mAOfCrdhebfSQBSVCCAShcRUqCA89fu3INXLow3966s-e0t_tFc9aJ30bO6fwKur1wsDJ08l3QYTde0BGqQ2BA
+Authorization: Bearer eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiJDbGFyayBLZW50IiwiaWF0IjoxNzY3NjMzMDIxLCJleHAiOjE3Njc2MzY2MjF9.RE5TM79rx3-gxgshydZ9NpGY0Fh2VXddNu3S0nRucLtdpE-ZNN5LvUB8Gmcidv3FbyZYqJHQZVUis4vmZwiEUg
 
 {
-  "name": "news"
+  "name": "test"
 }
 
 ### Create Payment (auto-create missing tags)
 POST http://localhost:8080/api/transactions
 Content-Type: application/json
-Authorization: Bearer eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiLRjCIsImlhdCI6MTc2NzYzMTQ3MiwiZXhwIjoxNzY3NjM1MDcyfQ.mAOfCrdhebfSQBSVCCAShcRUqCA89fu3INXLow3966s-e0t_tFc9aJ30bO6fwKur1wsDJ08l3QYTde0BGqQ2BA
+Authorization: Bearer eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiJDbGFyayBLZW50IiwiaWF0IjoxNzY3NjMzMDIxLCJleHAiOjE3Njc2MzY2MjF9.RE5TM79rx3-gxgshydZ9NpGY0Fh2VXddNu3S0nRucLtdpE-ZNN5LvUB8Gmcidv3FbyZYqJHQZVUis4vmZwiEUg
 
 {
   "amount": 20,
-  "tagName": "shopping",
-  "description": "żabka groceries",
+  "tagName": "books",
   "isIncome": false
 }
 
-### Add a Tag to Payment
-POST http://localhost:8080/api/payments/3/tags
+### Assign a Tag to Transaction
+POST http://localhost:8080/api/transactions/13/tags/15
 Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiJDbGFyayBLZW50IiwiaWF0IjoxNzY3NjMzMDIxLCJleHAiOjE3Njc2MzY2MjF9.RE5TM79rx3-gxgshydZ9NpGY0Fh2VXddNu3S0nRucLtdpE-ZNN5LvUB8Gmcidv3FbyZYqJHQZVUis4vmZwiEUg
+
+### Get Transactions
+GET http://localhost:8080/api/transactions
+Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiJDbGFyayBLZW50IiwiaWF0IjoxNzY3NjMzMDIxLCJleHAiOjE3Njc2MzY2MjF9.RE5TM79rx3-gxgshydZ9NpGY0Fh2VXddNu3S0nRucLtdpE-ZNN5LvUB8Gmcidv3FbyZYqJHQZVUis4vmZwiEUg
+
+### Get spendings by each user's tag
+GET http://localhost:8080/api/transactions/spendings
+Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiJDbGFyayBLZW50IiwiaWF0IjoxNzY3NjMzMDIxLCJleHAiOjE3Njc2MzY2MjF9.RE5TM79rx3-gxgshydZ9NpGY0Fh2VXddNu3S0nRucLtdpE-ZNN5LvUB8Gmcidv3FbyZYqJHQZVUis4vmZwiEUg
 
 {
-  "name": "restaurant"
+  "year": 2026,
+  "month": 1
 }
 
-### Get Payment
-GET http://localhost:8080/api/transactions/
+### Get earnings by each user's tag
+GET http://localhost:8080/api/transactions/earnings
 Content-Type: application/json
-Authorization: Bearer eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiLRjCIsImlhdCI6MTc2NzYzMTQ3MiwiZXhwIjoxNzY3NjM1MDcyfQ.mAOfCrdhebfSQBSVCCAShcRUqCA89fu3INXLow3966s-e0t_tFc9aJ30bO6fwKur1wsDJ08l3QYTde0BGqQ2BA
+Authorization: Bearer eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiJDbGFyayBLZW50IiwiaWF0IjoxNzY3NjMzMDIxLCJleHAiOjE3Njc2MzY2MjF9.RE5TM79rx3-gxgshydZ9NpGY0Fh2VXddNu3S0nRucLtdpE-ZNN5LvUB8Gmcidv3FbyZYqJHQZVUis4vmZwiEUg
 
-### Get spending by each user's tag
-GET http://localhost:8080/api/users/16/spending-by-tag
+{
+  "year": 2026,
+  "month": 1
+}
+
+### Get spendings per month in a given year
+
+GET http://localhost:8080/api/transactions/2026/spendings
+Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiJDbGFyayBLZW50IiwiaWF0IjoxNzY3NjMzMDIxLCJleHAiOjE3Njc2MzY2MjF9.RE5TM79rx3-gxgshydZ9NpGY0Fh2VXddNu3S0nRucLtdpE-ZNN5LvUB8Gmcidv3FbyZYqJHQZVUis4vmZwiEUg
+
+### Get earnings per month in a given year
+
+GET http://localhost:8080/api/transactions/2026/earnings
+Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiJDbGFyayBLZW50IiwiaWF0IjoxNzY3NjMzMDIxLCJleHAiOjE3Njc2MzY2MjF9.RE5TM79rx3-gxgshydZ9NpGY0Fh2VXddNu3S0nRucLtdpE-ZNN5LvUB8Gmcidv3FbyZYqJHQZVUis4vmZwiEUg
