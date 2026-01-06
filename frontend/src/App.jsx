@@ -1,15 +1,46 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { getTransactions, deleteTransaction } from "./api";
 import Login from "./components/Login";
 import Register from "./components/Register";
 import Transactions from "./components/Transactions";
 import AddTransaction from "./components/AddTransaction";
 import Analytics from "./components/Analytics";
+import TagFilter from "./components/TagFilter";
 
 export default function App() {
   const [token, setToken] = useState(localStorage.getItem("token"));
   const [transactions, setTransactions] = useState([]);
   const [refreshKey, setRefreshKey] = useState(0);
+
+  //filter by tag
+  const [selectedTags, setSelectedTags] = useState([]);
+
+  useEffect(() => {
+    if (token) {
+      getTransactions(token)
+          .then(setTransactions)
+          .catch(err => console.error("Load error:", err));
+    }
+  }, [token, refreshKey]);
+
+  const uniqueTags = useMemo(() => {
+    const tags = transactions.map(t => t.tagName).filter(Boolean);
+    return [...new Set(tags)];
+  }, [transactions]);
+
+  const toggleTag = (tag) => {
+    setSelectedTags(prev =>
+        prev.includes(tag)
+            ? prev.filter(t => t !== tag)
+            : [...prev, tag]
+    );
+  };
+
+  const filteredTransactions = useMemo(() => {
+    if (selectedTags.length === 0) return transactions;
+    return transactions.filter(t => selectedTags.includes(t.tagName));
+  }, [transactions, selectedTags]);
+  //end of filter by tag
 
   useEffect(() => {
     if (token) {
@@ -65,12 +96,19 @@ export default function App() {
             </div>
         ) : (
             <>
-              <Analytics transactions={transactions} />
+              <Analytics transactions={filteredTransactions} />
 
               <AddTransaction token={token} onTransactionAdded={handleTransactionAdded} />
 
+              <TagFilter
+                  tags={uniqueTags}
+                  selectedTags={selectedTags}
+                  onToggleTag={toggleTag}
+                  onClear={() => setSelectedTags([])}
+              />
+
               <Transactions
-                  transactions={transactions}
+                  transactions={filteredTransactions}
                   onDelete={handleDeleteTransaction}
               />
             </>
