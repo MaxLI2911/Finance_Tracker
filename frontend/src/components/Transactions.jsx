@@ -18,16 +18,24 @@ export default function Transactions({ transactions, onDelete }) {
     };
 
     return (
-        <div className="mt-6">
-            <h2 className="text-xl font-semibold mb-4 text-gray-700">Recent Transactions</h2>
-            <div className="overflow-hidden shadow-sm rounded-xl border border-gray-200 bg-white">
-                <table className="min-w-full">
-                    <thead className="bg-gray-50 border-b">
+        <div className="mt-2">
+            <div className="shadow-sm rounded-xl border border-gray-200 bg-white">
+                <table className="min-w-full border-separate border-spacing-0">
+                    <thead>
                     <tr>
-                        <th className="p-4 text-left text-xs font-bold text-gray-500 uppercase">Date</th>
-                        <th className="p-4 text-left text-xs font-bold text-gray-500 uppercase">Tag & Description</th>
-                        <th className="p-4 text-right text-xs font-bold text-gray-500 uppercase">Sum</th>
-                        <th className="p-4 text-center text-xs font-bold text-gray-500 uppercase">Actions</th>
+                        {/* sticky top-[64px]  */}
+                        <th className="sticky top-[64px] bg-gray-50 z-20 p-4 text-left text-xs font-bold text-gray-500 uppercase border-b rounded-tl-xl">
+                            Date
+                        </th>
+                        <th className="sticky top-[64px] bg-gray-50 z-20 p-4 text-left text-xs font-bold text-gray-500 uppercase border-b">
+                            Tag & Description
+                        </th>
+                        <th className="sticky top-[64px] bg-gray-50 z-20 p-4 text-right text-xs font-bold text-gray-500 uppercase border-b">
+                            Sum
+                        </th>
+                        <th className="sticky top-[64px] bg-gray-50 z-20 p-4 text-center text-xs font-bold text-gray-500 uppercase border-b rounded-tr-xl">
+                            Actions
+                        </th>
                     </tr>
                     </thead>
                     <tbody className="divide-y divide-gray-100">
@@ -59,7 +67,7 @@ export default function Transactions({ transactions, onDelete }) {
                 </table>
             </div>
 
-            {/* Модалка подтверждения */}
+            {/* accept window */}
             {isModalOpen && (
                 <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
                     <div className="bg-white p-6 rounded-xl shadow-xl max-w-sm w-full mx-4">

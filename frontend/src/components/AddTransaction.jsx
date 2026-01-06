@@ -31,7 +31,6 @@ export default function AddTransaction({ token, onTransactionAdded }) {
             const seconds = String(now.getSeconds()).padStart(2, '0');
             const offset = getTimezoneOffset();
 
-            // Формируем дату с текущим временем и динамическим смещением
             const dynamicDate = `${date}T${hours}:${minutes}:${seconds}${offset}`;
 
             const newTransaction = {
