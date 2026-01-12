@@ -20,7 +20,9 @@ public interface TransactionRepository extends JpaRepository<Transaction, Long> 
     Optional<Transaction> findByUserAndDate(User user, OffsetDateTime date);
     Optional<Transaction> findByUserAndId(User user, Long id);
     void deleteByUserAndId(User user, Long id);
-    List<Transaction> findAllByUser(User user);
+
+    @Query("SELECT t FROM Transaction t LEFT JOIN FETCH t.tag WHERE t.user = :user ORDER BY t.date DESC")
+    List<Transaction> findAllByUser(@Param("user") User user);
 
     @Query("""
     SELECT new com.financetracker.dto.TagGroupDTO(

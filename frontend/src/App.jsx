@@ -81,7 +81,7 @@ export default function App() {
   //end of filter by tag
 
   const recentTransactions = useMemo(() => {
-    return transactions.slice(-5);
+    return transactions.slice(0, 5);
   }, [transactions]);
 
   const handleTransactionAdded = () => {
