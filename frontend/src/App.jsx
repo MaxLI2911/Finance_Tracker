@@ -16,6 +16,9 @@ export default function App() {
   const [view, setView] = useState("dashboard");
   //filter by tag
   const [selectedTags, setSelectedTags] = useState([]);
+  const [searchTerm, setSearchTerm] = useState("");
+  const [dateRange, setDateRange] = useState({ from: "", to: "" });
+  const [amountRange, setAmountRange] = useState({ min: "", max: "" });
 
   useEffect(() => {
     if (token) {
@@ -39,9 +42,42 @@ export default function App() {
   };
 
   const filteredTransactions = useMemo(() => {
-    if (selectedTags.length === 0) return transactions;
-    return transactions.filter(t => selectedTags.includes(t.tagName));
-  }, [transactions, selectedTags]);
+    return transactions.filter(t => {
+      if (selectedTags.length > 0 && !selectedTags.includes(t.tagName)) {
+        return false;
+      }
+
+      if (searchTerm) {
+        const desc = t.description || "";
+        if (!desc.toLowerCase().includes(searchTerm.toLowerCase())) {
+          return false;
+        }
+      }
+
+      if (dateRange.from || dateRange.to) {
+        const tDate = new Date(t.date).getTime();
+        if (isNaN(tDate)) return true;
+
+        if (dateRange.from && tDate < new Date(dateRange.from).getTime()) return false;
+
+        if (dateRange.to) {
+          const toDate = new Date(dateRange.to);
+          toDate.setHours(23, 59, 59, 999);
+          if (tDate > toDate.getTime()) return false;
+        }
+      }
+
+      if (amountRange.min !== "" || amountRange.max !== "") {
+        const amount = parseFloat(t.amount);
+        if (isNaN(amount)) return true;
+
+        if (amountRange.min !== "" && amount < parseFloat(amountRange.min)) return false;
+        if (amountRange.max !== "" && amount > parseFloat(amountRange.max)) return false;
+      }
+
+      return true;
+    });
+  }, [transactions, selectedTags, searchTerm, dateRange, amountRange]);
   //end of filter by tag
 
   const recentTransactions = useMemo(() => {
@@ -70,6 +106,13 @@ export default function App() {
     setToken(null);
     setTransactions([]);
     localStorage.removeItem("token");
+  };
+
+  const clearAllFilters = () => {
+    setSelectedTags([]);
+    setSearchTerm("");
+    setDateRange({ from: "", to: "" });
+    setAmountRange({ min: "", max: "" });
   };
 
   return (
@@ -111,29 +154,106 @@ export default function App() {
                 {/*second screen*/}
                 {view === "history" && (
                     <>
-                      <div className="mb-6 flex items-center gap-4">
+                      <div className="mb-6 flex items-center justify-between">
+                        <div className="flex items-center gap-4">
+                          <button
+                              onClick={() => setView("dashboard")}
+                              className="p-2 hover:bg-gray-200 rounded-full transition"
+                          >
+                            <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+                            </svg>
+                          </button>
+                          <h2 className="text-2xl font-bold text-gray-800">Transaction History</h2>
+                        </div>
                         <button
-                            onClick={() => setView("dashboard")}
-                            className="p-2 hover:bg-gray-200 rounded-full transition"
+                            onClick={clearAllFilters}
+                            className="text-sm text-red-500 hover:text-red-700 underline"
                         >
-                          <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 19l-7-7m0 0l7-7m-7 7h18" />
-                          </svg>
+                            Clear Filters
                         </button>
-                        <h2 className="text-2xl font-bold text-gray-800">Transaction History</h2>
                       </div>
 
-                      <TagFilter
-                          tags={uniqueTags}
-                          selectedTags={selectedTags}
-                          onToggleTag={toggleTag}
-                          onClear={() => setSelectedTags([])}
-                      />
+                      <div className="bg-white p-4 rounded-xl shadow-sm border border-gray-200 mb-6 space-y-4">
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <label className="block text-sm font-medium text-gray-700 mb-1">Search Description</label>
+                                <input
+                                    type="text"
+                                    placeholder="e.g. Shopping..."
+                                    className="w-full border rounded px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 outline-none"
+                                    value={searchTerm}
+                                    onChange={(e) => setSearchTerm(e.target.value)}
+                                />
+                            </div>
+                            <div>
+                                <label className="block text-sm font-medium text-gray-700 mb-1">Filter by Tags</label>
+                                <TagFilter
+                                    tags={uniqueTags}
+                                    selectedTags={selectedTags}
+                                    onToggleTag={toggleTag}
+                                    onClear={() => setSelectedTags([])}
+                                />
+                            </div>
+                        </div>
+
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2 border-t border-gray-100">
+                            <div className="grid grid-cols-2 gap-2">
+                                <div>
+                                    <label className="block text-xs font-medium text-gray-500 mb-1">Date From</label>
+                                    <input
+                                        type="date"
+                                        className="w-full border rounded px-2 py-1 text-sm"
+                                        value={dateRange.from}
+                                        onChange={(e) => setDateRange({...dateRange, from: e.target.value})}
+                                    />
+                                </div>
+                                <div>
+                                    <label className="block text-xs font-medium text-gray-500 mb-1">Date To</label>
+                                    <input
+                                        type="date"
+                                        className="w-full border rounded px-2 py-1 text-sm"
+                                        value={dateRange.to}
+                                        onChange={(e) => setDateRange({...dateRange, to: e.target.value})}
+                                    />
+                                </div>
+                            </div>
+
+                            <div className="grid grid-cols-2 gap-2">
+                                <div>
+                                    <label className="block text-xs font-medium text-gray-500 mb-1">Min Amount</label>
+                                    <input
+                                        type="number"
+                                        placeholder="Min"
+                                        className="w-full border rounded px-2 py-1 text-sm"
+                                        value={amountRange.min}
+                                        onChange={(e) => setAmountRange({...amountRange, min: e.target.value})}
+                                    />
+                                </div>
+                                <div>
+                                    <label className="block text-xs font-medium text-gray-500 mb-1">Max Amount</label>
+                                    <input
+                                        type="number"
+                                        placeholder="Max"
+                                        className="w-full border rounded px-2 py-1 text-sm"
+                                        value={amountRange.max}
+                                        onChange={(e) => setAmountRange({...amountRange, max: e.target.value})}
+                                    />
+                                </div>
+                            </div>
+                        </div>
+                      </div>
 
                       <Transactions
                           transactions={filteredTransactions}
                           onDelete={handleDeleteTransaction}
                       />
+
+                      {filteredTransactions.length === 0 && (
+                          <div className="text-center py-10 text-gray-500">
+                              No transactions match your filters.
+                          </div>
+                      )}
                     </>
                 )}
               </>
