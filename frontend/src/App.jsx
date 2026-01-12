@@ -132,7 +132,7 @@ export default function App() {
                 {view === "dashboard" && (
                     <>
                       <Analytics transactions={transactions} />
-                      <AddTransaction token={token} onTransactionAdded={handleTransactionAdded} />
+                      <AddTransaction token={token} onTransactionAdded={handleTransactionAdded} availableTags={uniqueTags}/>
 
                       <div className="flex justify-between items-center mb-1">
                         <h2 className="text-xl font-semibold text-gray-700">Recent Operations</h2>

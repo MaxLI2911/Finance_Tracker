@@ -1,7 +1,7 @@
-import { useState } from "react";
+import { useState, useRef, useEffect } from "react";
 import { createTransaction } from "../api";
 
-export default function AddTransaction({ token, onTransactionAdded }) {
+export default function AddTransaction({ token, onTransactionAdded, availableTags = [] }) {
     const todayStr = new Date().toISOString().split("T")[0];
 
     const [amount, setAmount] = useState("");
@@ -10,6 +10,23 @@ export default function AddTransaction({ token, onTransactionAdded }) {
     const [isIncome, setIsIncome] = useState(false);
     const [date, setDate] = useState(todayStr);
     const [error, setError] = useState("");
+
+    const [showSuggestions, setShowSuggestions] = useState(false);
+    const wrapperRef = useRef(null);
+
+    useEffect(() => {
+        function handleClickOutside(event) {
+            if (wrapperRef.current && !wrapperRef.current.contains(event.target)) {
+                setShowSuggestions(false);
+            }
+        }
+        document.addEventListener("mousedown", handleClickOutside);
+        return () => document.removeEventListener("mousedown", handleClickOutside);
+    }, [wrapperRef]);
+
+    const filteredTags = availableTags.filter(tag =>
+        tag.toLowerCase().includes(tagName.toLowerCase())
+    );
 
     const getTimezoneOffset = () => {
         const now = new Date();
@@ -45,10 +62,16 @@ export default function AddTransaction({ token, onTransactionAdded }) {
             setAmount("");
             setTagName("");
             setDescription("");
+            setShowSuggestions(false);
             if (onTransactionAdded) onTransactionAdded();
         } catch (err) {
             setError(err.message);
         }
+    };
+
+    const handleTagSelect = (tag) => {
+        setTagName(tag);
+        setShowSuggestions(false);
     };
 
     return (
@@ -92,16 +115,43 @@ export default function AddTransaction({ token, onTransactionAdded }) {
                     />
                 </div>
 
-                <div className="flex flex-col flex-1">
+                <div className="flex flex-col flex-1 relative" ref={wrapperRef}>
                     <label className="text-xs font-medium text-gray-400 mb-1 ml-1 uppercase">Category</label>
                     <input
                         type="text"
                         placeholder="e.g. Food"
                         className="border border-gray-300 p-2 rounded-lg h-10 w-full focus:ring-2 focus:ring-blue-500 outline-none transition"
                         value={tagName}
-                        onChange={e => setTagName(e.target.value)}
+                        onFocus={() => setShowSuggestions(true)}
+                        onChange={e => {
+                            setTagName(e.target.value);
+                            setShowSuggestions(true);
+                        }}
                         required
+                        autoComplete="off"
                     />
+
+                    {showSuggestions && (tagName || availableTags.length > 0) && (
+                        <ul className="absolute top-full left-0 w-full bg-white border border-gray-200 rounded-lg mt-1 shadow-lg max-h-48 overflow-y-auto z-50">
+                            {filteredTags.length > 0 ? (
+                                filteredTags.map((tag, index) => (
+                                    <li
+                                        key={index}
+                                        onClick={() => handleTagSelect(tag)}
+                                        className="px-3 py-2 hover:bg-blue-50 cursor-pointer text-sm text-gray-700 transition"
+                                    >
+                                        {tag}
+                                    </li>
+                                ))
+                            ) : (
+                                tagName && (
+                                    <li className="px-3 py-2 text-sm text-gray-500 italic">
+                                        New: <span className="font-semibold text-blue-600 not-italic">{tagName}</span>
+                                    </li>
+                                )
+                            )}
+                        </ul>
+                    )}
                 </div>
 
                 <div className="flex flex-col flex-1">
