@@ -188,12 +188,14 @@ export default function App() {
                             </div>
                             <div>
                                 <label className="block text-sm font-medium text-gray-700 mb-1">Filter by Tags</label>
-                                <TagFilter
-                                    tags={uniqueTags}
-                                    selectedTags={selectedTags}
-                                    onToggleTag={toggleTag}
-                                    onClear={() => setSelectedTags([])}
-                                />
+                                <div className="max-h-28 overflow-y-auto border border-gray-200 rounded p-2 bg-gray-50">
+                                    <TagFilter
+                                        tags={uniqueTags}
+                                        selectedTags={selectedTags}
+                                        onToggleTag={toggleTag}
+                                        onClear={() => setSelectedTags([])}
+                                    />
+                                </div>
                             </div>
                         </div>
 

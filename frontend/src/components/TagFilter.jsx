@@ -1,7 +1,6 @@
 export default function TagFilter({ tags, selectedTags, onToggleTag, onClear }) {
     return (
         <div className="flex flex-wrap gap-2 mb-6 items-center">
-            <span className="text-xs font-bold text-gray-400 uppercase mr-2">Filter by tags:</span>
 
             <button
                 onClick={onClear}
