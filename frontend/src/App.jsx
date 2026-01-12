@@ -48,14 +48,6 @@ export default function App() {
     return transactions.slice(-5);
   }, [transactions]);
 
-  useEffect(() => {
-    if (token) {
-      getTransactions(token)
-          .then(setTransactions)
-          .catch(err => console.error("Load error:", err));
-    }
-  }, [token, refreshKey]);
-
   const handleTransactionAdded = () => {
     setRefreshKey(prev => prev + 1);
   };
