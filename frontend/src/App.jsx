@@ -9,6 +9,7 @@ import TagFilter from "./components/TagFilter";
 import Navbar from "./components/Navbar";
 import ImportTransactions from "./components/ImportTransactions";
 import Charts from "./components/Charts"
+import Taxes from "./components/Taxes";
 
 export default function App() {
   const [token, setToken] = useState(localStorage.getItem("token"));
@@ -331,6 +332,13 @@ export default function App() {
                   <>
                     <Charts token={token} />
                   </>
+                )}
+                {view === "taxes" && (
+                    <Taxes
+                        transactions={transactions}
+                        token={token}
+                        onTransactionAdded={handleTransactionAdded}
+                    />
                 )}
               </>
           )}
