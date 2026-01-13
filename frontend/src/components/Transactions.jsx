@@ -39,7 +39,7 @@ export default function Transactions({ transactions, onDelete }) {
                     </tr>
                     </thead>
                     <tbody className="divide-y divide-gray-100">
-                    {[...transactions].reverse().map((t) => (
+                    {[...transactions].map((t) => (
                         <tr key={t.id} className="hover:bg-gray-50 transition">
                             <td className="p-4 text-sm text-gray-500 whitespace-nowrap">
                                 {t.date?.split('T')[0]}
