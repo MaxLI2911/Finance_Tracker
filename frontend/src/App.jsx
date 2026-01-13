@@ -20,6 +20,7 @@ export default function App() {
   const [searchTerm, setSearchTerm] = useState("");
   const [dateRange, setDateRange] = useState({ from: "", to: "" });
   const [amountRange, setAmountRange] = useState({ min: "", max: "" });
+  const [typeFilter, setTypeFilter] = useState("ALL");
 
   const [showImport, setShowImport] = useState(false);
 
@@ -42,6 +43,14 @@ export default function App() {
             ? prev.filter(t => t !== tag)
             : [...prev, tag]
     );
+  };
+
+  const handleTypeToggle = (type) => {
+    if (typeFilter === type) {
+        setTypeFilter("ALL");
+    } else {
+        setTypeFilter(type);
+    }
   };
 
   const filteredTransactions = useMemo(() => {
@@ -78,9 +87,12 @@ export default function App() {
         if (amountRange.max !== "" && amount > parseFloat(amountRange.max)) return false;
       }
 
+      if (typeFilter === "INCOME" && !t.isIncome) return false;
+      if (typeFilter === "EXPENSE" && t.isIncome) return false;
+
       return true;
     });
-  }, [transactions, selectedTags, searchTerm, dateRange, amountRange]);
+  }, [transactions, selectedTags, searchTerm, dateRange, amountRange, typeFilter]);
   //end of filter by tag
 
   const recentTransactions = useMemo(() => {
@@ -116,6 +128,7 @@ export default function App() {
     setSearchTerm("");
     setDateRange({ from: "", to: "" });
     setAmountRange({ min: "", max: "" });
+    setTypeFilter("ALL");
   };
 
   return (
@@ -198,15 +211,43 @@ export default function App() {
 
                       <div className="bg-white p-4 rounded-xl shadow-sm border border-gray-200 mb-6 space-y-4">
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                            <div>
-                                <label className="block text-sm font-medium text-gray-700 mb-1">Search Description</label>
-                                <input
-                                    type="text"
-                                    placeholder="e.g. Shopping..."
-                                    className="w-full border rounded px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 outline-none"
-                                    value={searchTerm}
-                                    onChange={(e) => setSearchTerm(e.target.value)}
-                                />
+                            <div className="flex flex-col gap-3">
+                                <div>
+                                    <label className="block text-sm font-medium text-gray-700 mb-1">Search Description</label>
+                                    <input
+                                        type="text"
+                                        placeholder="e.g. Shopping..."
+                                        className="w-full border rounded px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 outline-none"
+                                        value={searchTerm}
+                                        onChange={(e) => setSearchTerm(e.target.value)}
+                                    />
+                                </div>
+
+                                <div>
+                                    <label className="block text-sm font-medium text-gray-700 mb-1">Transaction Type</label>
+                                    <div className="flex gap-2">
+                                        <button
+                                            onClick={() => handleTypeToggle("EXPENSE")}
+                                            className={`flex-1 py-2 px-4 rounded-lg text-sm font-medium border transition-all ${
+                                                typeFilter === "EXPENSE"
+                                                    ? "bg-red-500 text-white border-red-500 shadow-md ring-2 ring-red-200"
+                                                    : "bg-white text-gray-600 border-gray-300 hover:bg-gray-50"
+                                            }`}
+                                        >
+                                            Expenses
+                                        </button>
+                                        <button
+                                            onClick={() => handleTypeToggle("INCOME")}
+                                            className={`flex-1 py-2 px-4 rounded-lg text-sm font-medium border transition-all ${
+                                                typeFilter === "INCOME"
+                                                    ? "bg-green-500 text-white border-green-500 shadow-md ring-2 ring-green-200"
+                                                    : "bg-white text-gray-600 border-gray-300 hover:bg-gray-50"
+                                            }`}
+                                        >
+                                            Incomes
+                                        </button>
+                                    </div>
+                                </div>
                             </div>
                             <div>
                                 <label className="block text-sm font-medium text-gray-700 mb-1">Filter by Tags</label>
