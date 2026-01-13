@@ -6,8 +6,9 @@ export const setLogoutCallback = (callback) => {
   logoutCallback = callback;
 };
 
-const handleResponse = async (response) => {
-  if (response.status === 401 || response.status === 403) {
+const handleResponse = async (res) => {
+  const contentType = res.headers.get("content-type");
+  if (res.status === 401) {
     // Token is invalid/expired
     if (logoutCallback) {
       logoutCallback();
@@ -15,11 +16,16 @@ const handleResponse = async (response) => {
     throw new Error("Unauthorized - please log in again");
   }
 
-  if (!response.ok) {
-    throw new Error(`HTTP error! status: ${response.status}`);
+  if (!res.ok) {
+    const errorData = await res.json().catch(() => ({}));
+    throw new Error(errorData.message || `Error ${res.status}`);
   }
 
-  return response.json();
+  if (res.status === 204 || !contentType || !contentType.includes("application/json")) {
+    return {};
+  }
+
+  return res.json();
 };
 
 export const register = async (username, password) => {
@@ -37,7 +43,7 @@ export const login = async (username, password) => {
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ username, password }),
   });
-  return handleResponse(res); // should return { token: "..." }
+  return handleResponse(res);
 };
 
 export const getTransactions = async (token) => {
@@ -85,18 +91,42 @@ export const getMonthlyEarnings = async (token, year) => {
   return handleResponse(res);
 };
 
-export const importCSV = async (token, file) => {
-  const formData = new FormData();
-  formData.append('file', file);  // 'file' matches @RequestParam("file") in backend
-
-  const res = await fetch(`${API_BASE}/api/transactions/import-csv`, {
-    method: 'POST',
+export const createTransaction = async (token, transaction) => {
+  const res = await fetch(`${API_BASE}/api/transactions`, {
+    method: "POST",
     headers: {
-      'Authorization': `Bearer ${token}`,
-      // DON'T set Content-Type - browser sets it automatically with boundary
+      "Content-Type": "application/json",
+      "Authorization": `Bearer ${token}`,
+    },
+    body: JSON.stringify(transaction),
+  });
+  return handleResponse(res);
+};
+
+export const deleteTransaction = async (token, id) => {
+  const res = await fetch(`${API_BASE}/api/transactions/${id}`, {
+    method: "DELETE",
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  return handleResponse(res);
+};
+
+export const importTransactions = async (token, file) => {
+  const formData = new FormData();
+  formData.append("file", file);
+
+  const response = await fetch(`${API_BASE}/api/transactions/import-csv`, {
+    method: "POST",
+    headers: {
+      "Authorization": `Bearer ${token}`,
     },
     body: formData,
   });
 
-  return handleResponse(res);
+  if (!response.ok) {
+    const errorData = await response.json().catch(() => ({}));
+    throw new Error(errorData.error || "Import failed");
+  }
+
+  return response.json();
 };

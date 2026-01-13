@@ -1,135 +1,85 @@
-import { useEffect, useState } from "react";
-import { getSpendingsByTag, getEarningsByTag, getMonthlySpendings, getMonthlyEarnings } from "../api";
-import MonthlyBarChart from "./MonthlyBarChart";
-import TagPieChart from "./TagPieChart";
-import CSVImport from './CSVImport';
-import SpendingLineChart from "./SpendingLineChart";
+import { useState } from "react";
 
-export default function Transactions({ token }) {
-  const currentYear = new Date().getFullYear();
-  const currentMonth = new Date().getMonth() + 1; // JavaScript months are 0-indexed
+export default function Transactions({ transactions, onDelete }) {
+    const [isModalOpen, setIsModalOpen] = useState(false);
+    const [selectedId, setSelectedId] = useState(null);
 
-  const [selectedYear, setSelectedYear] = useState(currentYear);
-  const [selectedMonth, setSelectedMonth] = useState(null); // null = all months
+    const openModal = (id) => {
+        setSelectedId(id);
+        setIsModalOpen(true);
+    };
 
-  const [tagSpendings, setTagSpendings] = useState([]);
-  const [tagEarnings, setTagEarnings] = useState([]);
-  const [monthlySpendings, setMonthlySpendings] = useState([]);
-  const [monthlyEarnings, setMonthlyEarnings] = useState([]);
-  const [error, setError] = useState(null);
+    const confirmDelete = () => {
+        if (onDelete && selectedId) {
+            onDelete(selectedId);
+            setIsModalOpen(false);
+            setSelectedId(null);
+        }
+    };
 
-  const monthNames = [
-    "January", "February", "March", "April", "May", "June",
-    "July", "August", "September", "October", "November", "December"
-  ];
-
-  // Helper function to fill missing months
-  const fillMissingMonths = (data) => {
-    const monthMap = {};
-    data.forEach(item => {
-      monthMap[item.month] = item.amount;
-    });
-
-    // Create array with all 12 months
-    return Array.from({ length: 12 }, (_, i) => ({
-      month: i + 1,
-      amount: monthMap[i + 1] || 0
-    }));
-  };
-
-  const refreshSpendingsByTag = () => {
-    getSpendingsByTag(token, selectedYear, selectedMonth)
-      .then(setTagSpendings)
-      .catch(err => setError(err.message));
-  }
-
-  const refreshEarningsByTag = () => {
-    getEarningsByTag(token, selectedYear, selectedMonth)
-      .then(setTagEarnings)
-      .catch(err => setError(err.message));
-  }
-
-  const refreshMonthlySpendings = () => {
-    getMonthlySpendings(token, selectedYear)
-      .then(data => setMonthlySpendings(fillMissingMonths(data)))
-      .catch(err => setError(err.message));
-  }
-
-  const refreshMonthlyEarnings = () => {
-    getMonthlyEarnings(token, selectedYear)
-      .then(data => setMonthlyEarnings(fillMissingMonths(data)))
-      .catch(err => setError(err.message));
-  }
-
-  useEffect(() => {
-    refreshSpendingsByTag();
-    refreshEarningsByTag();
-  }, [token, selectedYear, selectedMonth]);
-
-
-  useEffect(() => {
-    refreshMonthlySpendings();
-    refreshMonthlyEarnings();
-  }, [token, selectedYear]);
-
-  const handleImportSuccess = () => {
-    // Refresh all data after import
-    refreshSpendingsByTag();
-    refreshEarningsByTag();
-    refreshMonthlySpendings();
-    refreshMonthlyEarnings();
-  };
-
-  if (error) {
     return (
-      <div className="text-red-600 p-4 bg-red-50 rounded">
-        Error: {error}
-      </div>
+        <div className="mt-2">
+            <div className="shadow-sm rounded-xl border border-gray-200 bg-white">
+                <table className="min-w-full border-separate border-spacing-0">
+                    <thead>
+                    <tr>
+                        {/* sticky top-[64px]  */}
+                        <th className="sticky top-[64px] bg-gray-50 z-20 p-4 text-left text-xs font-bold text-gray-500 uppercase border-b rounded-tl-xl">
+                            Date
+                        </th>
+                        <th className="sticky top-[64px] bg-gray-50 z-20 p-4 text-left text-xs font-bold text-gray-500 uppercase border-b">
+                            Tag & Description
+                        </th>
+                        <th className="sticky top-[64px] bg-gray-50 z-20 p-4 text-right text-xs font-bold text-gray-500 uppercase border-b">
+                            Sum
+                        </th>
+                        <th className="sticky top-[64px] bg-gray-50 z-20 p-4 text-center text-xs font-bold text-gray-500 uppercase border-b rounded-tr-xl">
+                            Actions
+                        </th>
+                    </tr>
+                    </thead>
+                    <tbody className="divide-y divide-gray-100">
+                    {[...transactions].reverse().map((t) => (
+                        <tr key={t.id} className="hover:bg-gray-50 transition">
+                            <td className="p-4 text-sm text-gray-500 whitespace-nowrap">
+                                {t.date?.split('T')[0]}
+                            </td>
+                            <td className="p-4">
+                                <div className="text-sm font-bold text-gray-800">{t.tagName}</div>
+                                <div className="text-xs text-gray-400">{t.description}</div>
+                            </td>
+                            <td className={`p-4 text-sm text-right font-black ${t.isIncome ? 'text-green-600' : 'text-red-500'}`}>
+                                {t.isIncome ? '+' : '-'}{t.amount.toLocaleString()} $
+                            </td>
+                            <td className="p-4 text-center">
+                                <button
+                                    onClick={() => openModal(t.id)}
+                                    className="text-red-400 hover:text-red-600 transition p-1"
+                                >
+                                    <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                                    </svg>
+                                </button>
+                            </td>
+                        </tr>
+                    ))}
+                    </tbody>
+                </table>
+            </div>
+
+            {/* accept window */}
+            {isModalOpen && (
+                <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
+                    <div className="bg-white p-6 rounded-xl shadow-xl max-w-sm w-full mx-4">
+                        <h3 className="text-lg font-bold text-gray-900 mb-2">Confirm Delete</h3>
+                        <p className="text-gray-600 mb-6">Are you sure you want to delete this transaction?</p>
+                        <div className="flex justify-end gap-3">
+                            <button onClick={() => setIsModalOpen(false)} className="px-4 py-2 text-gray-500 font-medium">Cancel</button>
+                            <button onClick={confirmDelete} className="px-4 py-2 bg-red-500 text-white rounded-lg font-medium hover:bg-red-600">Delete</button>
+                        </div>
+                    </div>
+                </div>
+            )}
+        </div>
     );
-  }
-
-  return (
-    <div>
-      <h2 className="text-xl font-semibold mb-2">Transactions</h2>
-      {/* <pre className="bg-gray-100 p-4 rounded">
-        {JSON.stringify(monthlySpendings, null, 2)}
-      </pre> */}
-      <CSVImport
-        token={token}
-        onImportSuccess={handleImportSuccess}
-      />
-      <div className="flex gap-4 mb-6">
-        <div>
-          <label className="block text-sm font-medium mb-1">Year</label>
-          <input
-            type="number"
-            value={selectedYear}
-            onChange={(e) => setSelectedYear(parseInt(e.target.value))}
-            className="px-3 py-2 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500"
-          />
-        </div>
-
-        <div>
-          <label className="block text-sm font-medium mb-1">Month</label>
-          <select
-            value={selectedMonth || ""}
-            onChange={(e) => setSelectedMonth(e.target.value ? parseInt(e.target.value) : null)}
-            className="px-3 py-2 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500"
-          >
-            <option value="">All months</option>
-            {monthNames.map((name, index) => (
-              <option key={index + 1} value={index + 1}>
-                {name}
-              </option>
-            ))}
-          </select>
-        </div>
-      </div>
-
-      <TagPieChart title="Spendings by Tag" data={tagSpendings}/>
-      <TagPieChart title="Earnings by Tag" data={tagEarnings}/>
-      <MonthlyBarChart title="Monthly Spendings" data={monthlySpendings}/>
-      <MonthlyBarChart title="Monthly Earnings" data={monthlyEarnings}/>
-    </div>
-  );
 }

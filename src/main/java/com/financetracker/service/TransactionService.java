@@ -2,6 +2,7 @@ package com.financetracker.service;
 
 import java.io.BufferedReader;
 import java.io.IOException;
+import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
@@ -10,14 +11,12 @@ import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
 import org.apache.commons.csv.CSVFormat;
 import org.apache.commons.csv.CSVParser;
 import org.apache.commons.csv.CSVRecord;
-import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
@@ -28,7 +27,6 @@ import com.financetracker.model.User;
 import com.financetracker.dto.MonthGroupDTO;
 import com.financetracker.dto.TagGroupDTO;
 import com.financetracker.dto.TransactionDTO;
-import com.financetracker.dto.TransactionImportDTO;
 import com.financetracker.repo.TransactionRepository;
 import com.financetracker.repo.TagRepository;
 
@@ -58,10 +56,10 @@ public class TransactionService {
         if (dto.getId() != null) {
             throw new BadRequestException("Transaction ID must be null when creating");
         }
-        if (transactionRepo.findByUserAndDate(user, dto.getDate()).isPresent()) {
-            throw new ConflictException("Transaction date already exists");
-        }
         Tag tag = getOrCreateTag(user, dto.getTagName());
+        if (transactionRepo.findDuplicateTransaction(user, dto.getAmount(), dto.getDescription(), dto.getIsIncome(), dto.getTagName(), dto.getDate()).isPresent()) {
+            throw new ConflictException("Transaction already exists");
+        }
         Transaction saved = transactionRepo.save(TransactionDTO.toTransaction(dto, user, tag));
         return TransactionDTO.from(saved);
     }
@@ -69,25 +67,24 @@ public class TransactionService {
     @Transactional
     public TransactionDTO update(User user, TransactionDTO dto) {
         // 1) Date conflict check: allow same Transaction to keep its date
-        Optional<Transaction> byDate = transactionRepo.findByUserAndDate(user, dto.getDate());
-        if (byDate.isPresent() && !byDate.get().getId().equals(dto.getId())) {
-            throw new ConflictException("Transaction date already exists");
+        if (transactionRepo.findDuplicateTransaction(user, dto.getAmount(), dto.getDescription(), dto.getIsIncome(), dto.getTagName(), dto.getDate()).isPresent()) {
+            throw new ConflictException("Transaction already exists");
         }
 
         // 2) Load Transaction and user
-        Transaction p = transactionRepo.findByUserAndId(user, dto.getId())
+        Transaction t = transactionRepo.findByUserAndId(user, dto.getId())
                 .orElseThrow(() -> new ResourceNotFoundException("Transaction not found"));
 
         // 3) Update fields
-        p.setUser(user);
-        p.setAmount(dto.getAmount());
-        p.setDate(dto.getDate());
-        p.setIsIncome(dto.getIsIncome());
-        p.setDescription(dto.getDescription());
-        p.setTag(getOrCreateTag(user, dto.getTagName()));
+        t.setUser(user);
+        t.setAmount(dto.getAmount());
+        t.setDate(dto.getDate());
+        t.setIsIncome(dto.getIsIncome());
+        t.setDescription(dto.getDescription());
+        t.setTag(getOrCreateTag(user, dto.getTagName()));
 
         // 5) Save and return DTO
-        Transaction saved = transactionRepo.save(p);
+        Transaction saved = transactionRepo.save(t);
         return TransactionDTO.from(saved);
     }
 
@@ -107,15 +104,15 @@ public class TransactionService {
 
     @Transactional
     public TransactionDTO setTag(User user, Long TransactionId, Long tagId) {
-        Transaction p = transactionRepo.findByUserAndId(user, TransactionId)
+        Transaction t = transactionRepo.findByUserAndId(user, TransactionId)
                 .orElseThrow(() -> new ResourceNotFoundException("Transaction not found"));
 
         Tag tag = tagRepo.findByUserAndId(user, tagId)
                 .orElseThrow(() -> new ResourceNotFoundException("Tag not found"));
 
-        p.setTag(tag);
+        t.setTag(tag);
 
-        Transaction saved = transactionRepo.save(p);
+        Transaction saved = transactionRepo.save(t);
         return TransactionDTO.from(saved);
     }
 
@@ -135,6 +132,7 @@ public class TransactionService {
         return transactionRepo.findEarningsByUserInYear(user, year);
     }
 
+    @Transactional
     public int importTransactions(User user, MultipartFile file) throws IOException {
         List<Transaction> transactions = new ArrayList<>();
 
@@ -146,6 +144,12 @@ public class TransactionService {
                 return tagRepo.save(tag);
             });
 
+        InputStream is = file.getInputStream();
+        BufferedReader tempReader = new BufferedReader(new InputStreamReader(is, StandardCharsets.UTF_8));
+        String firstLine = tempReader.readLine(); // read first line
+
+        char delimiter = firstLine.contains(";") ? ';' : ',';
+
         try (BufferedReader reader = new BufferedReader(
                 new InputStreamReader(file.getInputStream(), StandardCharsets.UTF_8))) {
 
@@ -153,30 +157,78 @@ public class TransactionService {
                 .builder()
                 .setHeader()
                 .setSkipHeaderRecord(true)
-                .setDelimiter(';')
+                .setDelimiter(delimiter)
                 .setIgnoreHeaderCase(true)
                 .setTrim(true)
                 .build();
 
             CSVParser parser = format.parse(reader);
 
+            List<String> headers = parser.getHeaderNames();
+            String unsupportedFormat = "Unsupported file format";
+            String date_header = headers.stream()
+                                        .filter(item -> item.toLowerCase().contains("data"))
+                                        .findAny()
+                                        .orElseThrow(() -> new BadRequestException(unsupportedFormat));
+            String spending_header = headers.stream()
+                                        .filter(item -> {
+                                            return item.toLowerCase().contains("kwota") ||
+                                            item.toLowerCase().contains("obciążenia");
+                                        })
+                                        .findAny()
+                                        .orElseThrow(() -> new BadRequestException(unsupportedFormat));
+            String earning_header = headers.stream()
+                                        .filter(item -> {
+                                            return item.toLowerCase().contains("kwota") ||
+                                            item.toLowerCase().contains("uznania");
+                                        })
+                                        .findAny()
+                                        .orElseThrow(() -> new BadRequestException(unsupportedFormat));
+            String desc_header = headers.stream()
+                                        .filter(item -> item.toLowerCase().contains("opis"))
+                                        .findAny()
+                                        .orElseThrow(() -> new BadRequestException(unsupportedFormat));
+
+            System.out.println("Detected headers:");
+            System.out.println(date_header);
+            System.out.println(spending_header);
+            System.out.println(earning_header);
+            System.out.println("description: " + desc_header);
+
             for (CSVRecord record : parser) {
                 Transaction txn = new Transaction();
                 txn.setUser(user);
                 txn.setTag(uncategorizedTag);
 
-                LocalDate date = LocalDate.parse(record.get("Data operacji"),
+
+                LocalDate date = LocalDate.parse(record.get(date_header),
                                  DateTimeFormatter.ofPattern("yyyy-MM-dd"));
                 txn.setDate(date.atStartOfDay().atOffset(ZoneOffset.UTC));
 
-                String amountStr = record.get("Kwota").replace(",", ".").replace(" ", "");
-                BigDecimal amount = new BigDecimal(amountStr);
-                txn.setAmount(amount.abs());
+                String spendingStr = record.get(spending_header).replace(",", ".").replace(" ", "");
+                String earningStr = record.get(earning_header).replace(",", ".").replace(" ", "");
 
-                txn.setDescription(record.get("Opis transakcji"));
-                txn.setIsIncome(amount.compareTo(BigDecimal.ZERO) > 0);
+                boolean isIncome;
+                BigDecimal amount;
+                // w niktórych plikach są różne kolumny na wydatki i zarobki, a w innych nie
+                if (!spendingStr.isEmpty() && !spendingStr.equals("0")) {
+                    amount = new BigDecimal(spendingStr.replace("-", ""));
+                    isIncome = false;
+                } else if (!earningStr.isEmpty() && !earningStr.equals("0")) {
+                    amount = new BigDecimal(earningStr);
+                    isIncome = true;
+                } else {
+                    // skip zero-amount rows
+                    continue;
+                }
+                txn.setAmount(amount);
 
-                transactions.add(txn);
+                txn.setDescription(record.get(desc_header));
+                txn.setIsIncome(isIncome);
+
+                if (transactionRepo.findDuplicateTransaction(user, txn.getAmount(), txn.getDescription(), txn.getIsIncome(), uncategorizedTag.getName(), txn.getDate()).isEmpty()) {
+                    transactions.add(txn);
+                }
             }
         }
 
