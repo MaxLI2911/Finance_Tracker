@@ -3,9 +3,23 @@ package com.financetracker.service;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
+import java.io.BufferedReader;
+import java.io.InputStreamReader;
+import java.math.BigDecimal;
+import java.nio.charset.StandardCharsets;
+import java.time.LocalDate;
+import java.time.LocalTime;
+import java.time.OffsetDateTime;
+import java.time.ZoneOffset;
+import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
 
+import org.apache.commons.csv.CSVFormat;
+import org.apache.commons.csv.CSVParser;
+import org.apache.commons.csv.CSVRecord;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 
 import com.financetracker.model.Transaction;
 import com.financetracker.model.Tag;
@@ -25,6 +39,60 @@ public class TransactionService {
     public TransactionService(TransactionRepository transactionRepo, TagRepository tagRepo) {
         this.transactionRepo = transactionRepo;
         this.tagRepo = tagRepo;
+    }
+
+    @Transactional
+    public int importTransactions(User user, MultipartFile file) {
+        try {
+            BufferedReader reader = new BufferedReader(new InputStreamReader(file.getInputStream(), StandardCharsets.UTF_8));
+
+            CSVFormat format = CSVFormat.DEFAULT.builder()
+                    .setDelimiter(';')
+                    .setHeader()
+                    .setSkipHeaderRecord(true)
+                    .setIgnoreEmptyLines(true)
+                    .setTrim(true)
+                    .build();
+
+            CSVParser parser = new CSVParser(reader, format);
+            List<Transaction> transactionsToSave = new ArrayList<>();
+            DateTimeFormatter dateFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+
+            for (CSVRecord record : parser) {
+                try {
+                    String dateStr = record.get("date");
+                    String amountStr = record.get("amount");
+                    String desc = record.get("description");
+                    String tagName = record.get("tag");
+
+                    LocalDate date = LocalDate.parse(dateStr, dateFormatter);
+                    OffsetDateTime dateTime = date.atTime(LocalTime.of(12, 0)).atOffset(ZoneOffset.UTC);
+
+                    BigDecimal amount = new BigDecimal(amountStr.replace(",", "."));
+                    boolean isIncome = amount.compareTo(BigDecimal.ZERO) > 0;
+
+                    Tag tag = getOrCreateTag(user, tagName);
+
+                    Transaction t = new Transaction();
+                    t.setUser(user);
+                    t.setDate(dateTime);
+                    t.setAmount(amount.abs());
+                    t.setIsIncome(isIncome);
+                    t.setDescription(desc);
+                    t.setTag(tag);
+
+                    transactionsToSave.add(t);
+                } catch (Exception e) {
+                    System.err.println("Row error: " + e.getMessage());
+                }
+            }
+
+            transactionRepo.saveAll(transactionsToSave);
+            return transactionsToSave.size();
+
+        } catch (Exception e) {
+            throw new RuntimeException("CSV import error: " + e.getMessage());
+        }
     }
 
     @Transactional

@@ -56,3 +56,23 @@ export const deleteTransaction = async (token, id) => {
   });
   return handleResponse(res);
 };
+
+export const importTransactions = async (token, file) => {
+  const formData = new FormData();
+  formData.append("file", file);
+
+  const response = await fetch(`${API_BASE}/api/transactions/import`, {
+    method: "POST",
+    headers: {
+      "Authorization": `Bearer ${token}`,
+    },
+    body: formData,
+  });
+
+  if (!response.ok) {
+    const errorData = await response.json().catch(() => ({}));
+    throw new Error(errorData.error || "Import failed");
+  }
+
+  return response.json();
+};

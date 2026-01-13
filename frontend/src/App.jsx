@@ -7,6 +7,7 @@ import AddTransaction from "./components/AddTransaction";
 import Analytics from "./components/Analytics";
 import TagFilter from "./components/TagFilter";
 import Navbar from "./components/Navbar";
+import ImportTransactions from "./components/ImportTransactions";
 
 export default function App() {
   const [token, setToken] = useState(localStorage.getItem("token"));
@@ -19,6 +20,8 @@ export default function App() {
   const [searchTerm, setSearchTerm] = useState("");
   const [dateRange, setDateRange] = useState({ from: "", to: "" });
   const [amountRange, setAmountRange] = useState({ min: "", max: "" });
+
+  const [showImport, setShowImport] = useState(false);
 
   useEffect(() => {
     if (token) {
@@ -133,6 +136,25 @@ export default function App() {
                     <>
                       <Analytics transactions={transactions} />
                       <AddTransaction token={token} onTransactionAdded={handleTransactionAdded} availableTags={uniqueTags}/>
+                      <div className="flex justify-center mb-4 -mt-2">
+                        <button
+                            onClick={() => setShowImport(!showImport)}
+                            className="text-sm text-blue-600 hover:text-blue-800 font-medium hover:underline transition"
+                        >
+                            {showImport ? "Hide Import Options" : "Or import from CSV file..."}
+                        </button>
+                      </div>
+
+                      {showImport && (
+                        <div className="animate-fade-in-down">
+                            <ImportTransactions
+                                token={token}
+                                onImportSuccess={() => {
+                                    handleTransactionAdded();
+                                }}
+                            />
+                         </div>
+                      )}
 
                       <div className="flex justify-between items-center mb-1">
                         <h2 className="text-xl font-semibold text-gray-700">Recent Operations</h2>

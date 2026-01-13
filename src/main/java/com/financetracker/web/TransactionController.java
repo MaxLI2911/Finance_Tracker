@@ -1,7 +1,9 @@
 package com.financetracker.web;
 
 import java.util.List;
+import java.util.Map;
 
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -11,6 +13,8 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.multipart.MultipartFile;
 
 import com.financetracker.dto.MonthGroupDTO;
 import com.financetracker.dto.TagGroupDTO;
@@ -26,6 +30,19 @@ public class TransactionController {
 
     public TransactionController(TransactionService service) {
         this.service = service;
+    }
+
+    @PostMapping("/import")
+    public ResponseEntity<?> importCsv(
+            @AuthenticationPrincipal User user,
+            @RequestParam("file") MultipartFile file
+    ) {
+        try {
+            int count = service.importTransactions(user, file);
+            return ResponseEntity.ok(Map.of("message", "Imported transactions: " + count));
+        } catch (Exception e) {
+            return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
+        }
     }
 
     @PostMapping
