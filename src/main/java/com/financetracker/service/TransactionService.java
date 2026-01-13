@@ -1,19 +1,34 @@
 package com.financetracker.service;
 
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.math.BigDecimal;
+import java.nio.charset.StandardCharsets;
+import java.time.LocalDate;
+import java.time.ZoneOffset;
+import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
+import org.apache.commons.csv.CSVFormat;
+import org.apache.commons.csv.CSVParser;
+import org.apache.commons.csv.CSVRecord;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 
 import com.financetracker.model.Transaction;
 import com.financetracker.model.Tag;
 import com.financetracker.model.User;
 import com.financetracker.dto.MonthGroupDTO;
 import com.financetracker.dto.TagGroupDTO;
-import com.financetracker.dto.TagGroupRequest;
 import com.financetracker.dto.TransactionDTO;
+import com.financetracker.dto.TransactionImportDTO;
 import com.financetracker.repo.TransactionRepository;
 import com.financetracker.repo.TagRepository;
 
@@ -104,12 +119,12 @@ public class TransactionService {
         return TransactionDTO.from(saved);
     }
 
-    public List<TagGroupDTO> getSpendingsPerTag(User user, TagGroupRequest request) {
-        return transactionRepo.findSpendingsByUserGroupedByTag(user, request.getYear(), request.getMonth());
+    public List<TagGroupDTO> getSpendingsPerTag(User user, Integer year, Integer month) {
+        return transactionRepo.findSpendingsByUserGroupedByTag(user, year, month);
     }
 
-    public List<TagGroupDTO> getEarningsPerTag(User user, TagGroupRequest request) {
-        return transactionRepo.findEarningsByUserGroupedByTag(user, request.getYear(), request.getMonth());
+    public List<TagGroupDTO> getEarningsPerTag(User user, Integer year, Integer month) {
+        return transactionRepo.findEarningsByUserGroupedByTag(user, year, month);
     }
 
     public List<MonthGroupDTO> getSpendingsInYear(User user, Integer year) {
@@ -118,5 +133,55 @@ public class TransactionService {
 
     public List<MonthGroupDTO> getEarningsInYear(User user, Integer year) {
         return transactionRepo.findEarningsByUserInYear(user, year);
+    }
+
+    public int importTransactions(User user, MultipartFile file) throws IOException {
+        List<Transaction> transactions = new ArrayList<>();
+
+        Tag uncategorizedTag = tagRepo.findByUserAndName(user, "Uncategorized")
+            .orElseGet(() -> {
+                Tag tag = new Tag();
+                tag.setUser(user);
+                tag.setName("Uncategorized");
+                return tagRepo.save(tag);
+            });
+
+        try (BufferedReader reader = new BufferedReader(
+                new InputStreamReader(file.getInputStream(), StandardCharsets.UTF_8))) {
+
+            CSVFormat format = CSVFormat.DEFAULT
+                .builder()
+                .setHeader()
+                .setSkipHeaderRecord(true)
+                .setDelimiter(';')
+                .setIgnoreHeaderCase(true)
+                .setTrim(true)
+                .build();
+
+            CSVParser parser = format.parse(reader);
+
+            for (CSVRecord record : parser) {
+                Transaction txn = new Transaction();
+                txn.setUser(user);
+                txn.setTag(uncategorizedTag);
+
+                LocalDate date = LocalDate.parse(record.get("Data operacji"),
+                                 DateTimeFormatter.ofPattern("yyyy-MM-dd"));
+                txn.setDate(date.atStartOfDay().atOffset(ZoneOffset.UTC));
+
+                String amountStr = record.get("Kwota").replace(",", ".").replace(" ", "");
+                BigDecimal amount = new BigDecimal(amountStr);
+                txn.setAmount(amount.abs());
+
+                txn.setDescription(record.get("Opis transakcji"));
+                txn.setIsIncome(amount.compareTo(BigDecimal.ZERO) > 0);
+
+                transactions.add(txn);
+            }
+        }
+
+        transactionRepo.saveAll(transactions);
+
+        return transactions.size();
     }
 }

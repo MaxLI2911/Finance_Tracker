@@ -3,7 +3,6 @@ package com.financetracker.dto;
 import com.financetracker.model.Tag;
 import com.financetracker.model.User;
 
-import lombok.AllArgsConstructor;
 import lombok.Data;
 
 @Data

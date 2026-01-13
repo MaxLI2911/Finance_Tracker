@@ -1,7 +1,8 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Login from "./components/Login";
 import Register from "./components/Register";
 import Transactions from "./components/Transactions";
+import { setLogoutCallback } from "./api";
 
 export default function App() {
   const [token, setToken] = useState(localStorage.getItem("token"));
@@ -15,6 +16,10 @@ export default function App() {
     setToken(null);
     localStorage.removeItem("token");
   };
+
+  useEffect(() => {
+    setLogoutCallback(handleLogout);
+  }, []);
 
   return (
     <div className="p-8 font-sans max-w-2xl mx-auto">

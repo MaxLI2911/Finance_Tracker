@@ -1,8 +1,19 @@
 package com.financetracker.web;
 
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.math.BigDecimal;
+import java.nio.charset.StandardCharsets;
+import java.time.LocalDate;
+import java.time.Year;
+import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
 import java.util.List;
 
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -10,11 +21,12 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
 
 import com.financetracker.dto.MonthGroupDTO;
 import com.financetracker.dto.TagGroupDTO;
-import com.financetracker.dto.TagGroupRequest;
 import com.financetracker.dto.TransactionDTO;
 import com.financetracker.model.User;
 import com.financetracker.service.TransactionService;
@@ -58,17 +70,21 @@ public class TransactionController {
     @GetMapping("/spendings")
     public List<TagGroupDTO> getSpendingsPerTag(
         @AuthenticationPrincipal User user,
-        @RequestBody TagGroupRequest request
+        @RequestParam(required = false) Integer year,
+        @RequestParam(required = false) Integer month
     ) {
-        return service.getSpendingsPerTag(user, request);
+        year = (year != null) ? year : Year.now().getValue();
+        return service.getSpendingsPerTag(user, year, month);
     }
 
     @GetMapping("/earnings")
     public List<TagGroupDTO> getEarningsPerTag(
         @AuthenticationPrincipal User user,
-        @RequestBody TagGroupRequest request
+        @RequestParam(required = false)  Integer year,
+        @RequestParam(required = false) Integer month
     ) {
-        return service.getEarningsPerTag(user, request);
+        year = (year != null) ? year : Year.now().getValue();
+        return service.getEarningsPerTag(user, year, month);
     }
 
     @GetMapping("/{year}/spendings")
@@ -85,6 +101,14 @@ public class TransactionController {
         @PathVariable Integer year
     ) {
         return service.getEarningsInYear(user, year);
+    }
+
+    @PostMapping("/import-csv")
+    public int importTransactions(
+        @AuthenticationPrincipal User user,
+        @RequestParam("file") MultipartFile file
+    ) throws IOException {
+        return service.importTransactions(user, file);
     }
 
     @PutMapping

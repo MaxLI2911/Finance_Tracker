@@ -20,7 +20,7 @@ Accept: application/json
 ### Create Tag
 POST http://localhost:8080/api/tags
 Content-Type: application/json
-Authorization: Bearer eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiJDbGFyayBLZW50IiwiaWF0IjoxNzY3NjMzMDIxLCJleHAiOjE3Njc2MzY2MjF9.RE5TM79rx3-gxgshydZ9NpGY0Fh2VXddNu3S0nRucLtdpE-ZNN5LvUB8Gmcidv3FbyZYqJHQZVUis4vmZwiEUg
+Authorization: Bearer eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiJDbGFyayBLZW50IiwiaWF0IjoxNzY4MjIwNTE3LCJleHAiOjE3NjgyMjQxMTd9.V-N26B8ulRsT3wLR0vGQmFfG5ZITuNJ6IE3YqEFLwRZGnuzpJ4cejRKCWZsgi_82J-loWToBP3eSzKz56VF5iA
 
 {
   "name": "test"
@@ -29,12 +29,12 @@ Authorization: Bearer eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiJDbGFyayBLZW50IiwiaWF0IjoxN
 ### Create Payment (auto-create missing tags)
 POST http://localhost:8080/api/transactions
 Content-Type: application/json
-Authorization: Bearer eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiJDbGFyayBLZW50IiwiaWF0IjoxNzY3NjMzMDIxLCJleHAiOjE3Njc2MzY2MjF9.RE5TM79rx3-gxgshydZ9NpGY0Fh2VXddNu3S0nRucLtdpE-ZNN5LvUB8Gmcidv3FbyZYqJHQZVUis4vmZwiEUg
+# Authorization: Bearer eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiJDbGFyayBLZW50IiwiaWF0IjoxNzY4MjM1MDYzLCJleHAiOjE3NjgyMzg2NjN9.bfLa5v5ssss8camxlmL0_XmuB28kzJMsBTaSXeAzJ4XMWpHf5lCnkHHK-xLJjWtxZUGUVqd82cF5JT0SWT2O4A
 
 {
-  "amount": 20,
-  "tagName": "books",
-  "isIncome": false
+  "amount": 2000,
+  "tagName": "job",
+  "isIncome": true
 }
 
 ### Assign a Tag to Transaction
@@ -71,10 +71,10 @@ Authorization: Bearer eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiJDbGFyayBLZW50IiwiaWF0IjoxN
 
 GET http://localhost:8080/api/transactions/2026/spendings
 Content-Type: application/json
-Authorization: Bearer eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiJDbGFyayBLZW50IiwiaWF0IjoxNzY3NjMzMDIxLCJleHAiOjE3Njc2MzY2MjF9.RE5TM79rx3-gxgshydZ9NpGY0Fh2VXddNu3S0nRucLtdpE-ZNN5LvUB8Gmcidv3FbyZYqJHQZVUis4vmZwiEUg
+Authorization: Bearer eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiJDbGFyayBLZW50IiwiaWF0IjoxNzY4MjM1MDYzLCJleHAiOjE3NjgyMzg2NjN9.bfLa5v59puY8camxlmL0_XmuB28kzJMsBTaSXeAzJ4XMWpHf5lCnkHHK-xLJjWtxZUGUVqd82cF5JT0SWT2O4A
 
 ### Get earnings per month in a given year
 
 GET http://localhost:8080/api/transactions/2026/earnings
 Content-Type: application/json
-Authorization: Bearer eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiJDbGFyayBLZW50IiwiaWF0IjoxNzY3NjMzMDIxLCJleHAiOjE3Njc2MzY2MjF9.RE5TM79rx3-gxgshydZ9NpGY0Fh2VXddNu3S0nRucLtdpE-ZNN5LvUB8Gmcidv3FbyZYqJHQZVUis4vmZwiEUg
+Authorization: Bearer eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiJDbGFyayBLZW50IiwiaWF0IjoxNzY4MjM1MDYzLCJleHAiOjE3NjgyMzg2NjN9.bfLa5v59puY8camxlmL0_XmuB28kzJMsBTaSXeAzJ4XMWpHf5lCnkHHK-xLJjWtxZUGUVqd82cF5JT0SWT2O4A

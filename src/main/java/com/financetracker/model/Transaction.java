@@ -26,7 +26,7 @@ public class Transaction {
     private User user;
 
     @ManyToOne(optional = false, fetch = FetchType.LAZY)
-    @JoinColumn(name = "tag_id", nullable = false)
+    @JoinColumn(name = "tag_id", nullable = true)
     private Tag tag;
 
     @Column(nullable = false, precision = 12, scale = 2)
