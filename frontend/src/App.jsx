@@ -170,12 +170,12 @@ export default function App() {
                       )}
 
                       <div className="flex justify-between items-center mb-1">
-                        <h2 className="text-xl font-semibold text-gray-700">Recent Operations</h2>
+                        <h2 className="text-xl font-semibold text-gray-700">Recent Transactions</h2>
                         <button
                             onClick={() => setView("history")}
                             className="text-blue-600 hover:text-blue-700 font-medium text-sm flex items-center gap-1"
                         >
-                          View All Details →
+                          Transaction History →
                         </button>
                       </div>
 

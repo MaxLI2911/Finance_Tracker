@@ -77,7 +77,7 @@ export default function AddTransaction({ token, onTransactionAdded, availableTag
     return (
         <div className="bg-white p-6 rounded-xl shadow-sm mb-6 border border-gray-200">
             <div className="flex justify-between items-center mb-4">
-                <h3 className="text-lg font-bold text-gray-800">New operation</h3>
+                <h3 className="text-lg font-bold text-gray-800">New transaction</h3>
                 <div className="flex bg-gray-100 p-1 rounded-lg">
                     <button
                         type="button"
