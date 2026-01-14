@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo } from "react";
-import { getTransactions, deleteTransaction, setLogoutCallback, updateTransaction } from "./api";
+import { getTransactions, deleteTransaction, setLogoutCallback, updateTransaction, getTags } from "./api";
 import Login from "./components/Login";
 import Register from "./components/Register";
 import Transactions from "./components/Transactions";
@@ -11,11 +11,15 @@ import ImportTransactions from "./components/ImportTransactions";
 import Charts from "./components/Charts"
 import Taxes from "./components/Taxes";
 import EditTransactionModal from "./components/EditTransaction";
+import TagManagerModal from "./components/TagManager";
 
 export default function App() {
   const [token, setToken] = useState(localStorage.getItem("token"));
   const [transactions, setTransactions] = useState([]);
   const [refreshKey, setRefreshKey] = useState(0);
+
+  const [availableTags, setAvailableTags] = useState([]);
+  const [tagsRefreshKey, setTagsRefreshKey] = useState(0);
 
   const [view, setView] = useState("dashboard");
   //filter by tag
@@ -29,6 +33,8 @@ export default function App() {
 
   const [editingTransaction, setEditingTransaction] = useState(null);
 
+  const [isTagManagerOpen, setIsTagManagerOpen] = useState(false);
+
   useEffect(() => {
     if (token) {
       getTransactions(token)
@@ -37,10 +43,19 @@ export default function App() {
     }
   }, [token, refreshKey]);
 
+  useEffect(() => {
+    if (token) {
+      getTags(token)
+          .then(data => {
+            setAvailableTags(data);
+          })
+          .catch(err => console.error("Load tags error:", err));
+    }
+  }, [token, tagsRefreshKey]);
+
   const uniqueTags = useMemo(() => {
-    const tags = transactions.map(t => t.tagName).filter(Boolean);
-    return [...new Set(tags)];
-  }, [transactions]);
+    return availableTags.map(t => t.name);
+  }, [availableTags]);
 
   const toggleTag = (tag) => {
     setSelectedTags(prev =>
@@ -106,6 +121,12 @@ export default function App() {
 
   const handleTransactionAdded = () => {
     setRefreshKey(prev => prev + 1);
+    setTagsRefreshKey(prev => prev + 1);
+  };
+
+  const handleTagsUpdated = () => {
+    setTagsRefreshKey(prev => prev + 1);
+    setRefreshKey(prev => prev + 1);
   };
 
   const handleDeleteTransaction = async (id) => {
@@ -122,6 +143,7 @@ export default function App() {
       await updateTransaction(token, updatedData);
       setEditingTransaction(null);
       setRefreshKey(prev => prev + 1);
+      setTagsRefreshKey(prev => prev + 1);
     } catch (err) {
       alert("Failed to update: " + err.message);
     }
@@ -162,6 +184,14 @@ export default function App() {
             availableTags={uniqueTags}
         />
 
+        <TagManagerModal
+            isOpen={isTagManagerOpen}
+            onClose={() => setIsTagManagerOpen(false)}
+            tags={availableTags}
+            token={token}
+            onTagsUpdated={handleTagsUpdated}
+        />
+
         <div className="p-4 max-w-4xl mx-auto">
           {!token ? (
               <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-200 max-w-md mx-auto">
@@ -175,6 +205,14 @@ export default function App() {
                 {view === "dashboard" && (
                     <>
                       <Analytics transactions={transactions} />
+                      <div className="flex justify-end mb-2">
+                        <button
+                            onClick={() => setIsTagManagerOpen(true)}
+                            className="text-xs font-bold text-blue-600 bg-blue-50 px-3 py-1 rounded-full hover:bg-blue-100 transition flex items-center gap-1 border border-blue-100"
+                        >
+                            <span>⚙️</span> Manage Categories
+                        </button>
+                      </div>
                       <AddTransaction token={token} onTransactionAdded={handleTransactionAdded} availableTags={uniqueTags}/>
                       <div className="flex justify-center mb-4 -mt-2">
                         <button
