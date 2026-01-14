@@ -187,7 +187,7 @@ export default function EditTransactionModal({ transaction, isOpen, onClose, onS
                         <input
                             type="text"
                             name="description"
-                            required
+                            placeholder="Optional details..."
                             value={formData.description}
                             onChange={handleChange}
                             className="w-full border border-gray-300 rounded-lg p-2 h-10 focus:ring-2 focus:ring-blue-500 outline-none transition"
