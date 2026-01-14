@@ -11,7 +11,6 @@ import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 import java.util.stream.Collectors;
 
 import org.apache.commons.csv.CSVFormat;
@@ -106,6 +105,11 @@ public class TransactionService {
     @Transactional
     public void delete(User user, Long id) {
         transactionRepo.deleteByUserAndId(user, id);
+    }
+
+    @Transactional
+    public void deleteAll(User user) {
+        transactionRepo.deleteAllByUser(user);
     }
 
     @Transactional
@@ -230,14 +234,15 @@ public class TransactionService {
                 }
                 txn.setAmount(amount);
 
-                txn.setDescription(record.get(desc_header));
+                String description = record.get(desc_header);
+                txn.setDescription(description);
                 txn.setIsIncome(isIncome);
 
-                Tag tag = autoTagger.suggestTag(user, desc_header);
+                Tag tag = autoTagger.suggestTag(user, description);
                 if (tag == null) {
                     tag = uncategorizedTag;
                 } else {
-                    autoTagger.learnFromUser(user, desc_header, tag);
+                    autoTagger.learnFromUser(user, description, tag);
                 }
                 txn.setTag(tag);
 
@@ -250,5 +255,25 @@ public class TransactionService {
         transactionRepo.saveAll(transactions);
 
         return transactions.size();
+    }
+
+    @Transactional
+    public int categorizeAll(User user) {
+        List<Transaction> transactions = transactionRepo.findAllByUser(user);
+
+        int count = 0;
+        for (var t : transactions) {
+            if (t.getTag().getName().equals("Uncategorized")) {
+                Tag newTag = autoTagger.suggestTag(user, t.getDescription());
+                if (newTag != null) {
+                    t.setTag(newTag);
+                    count += 1;
+                }
+            }
+        }
+
+        transactionRepo.saveAll(transactions);
+
+        return count;
     }
 }

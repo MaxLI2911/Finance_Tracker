@@ -14,21 +14,21 @@ export default function Analytics({ transactions }) {
             <div className="bg-white p-4 rounded-xl shadow-sm border border-gray-200">
                 <p className="text-xs text-gray-500 font-bold uppercase tracking-wider">Total Balance</p>
                 <p className={`text-2xl font-black ${totalBalance < 0 ? 'text-red-600' : 'text-gray-800'}`}>
-                    {totalBalance.toLocaleString()} $
+                    {totalBalance.toLocaleString()} PLN
                 </p>
             </div>
 
             <div className="bg-white p-4 rounded-xl shadow-sm border border-gray-200 border-l-4 border-l-green-500">
                 <p className="text-xs text-gray-500 font-bold uppercase tracking-wider">Income</p>
                 <p className="text-2xl font-black text-green-600">
-                    +{income.toLocaleString()} $
+                    +{income.toLocaleString()} PLN
                 </p>
             </div>
 
             <div className="bg-white p-4 rounded-xl shadow-sm border border-gray-200 border-l-4 border-l-red-500">
                 <p className="text-xs text-gray-500 font-bold uppercase tracking-wider">Expenses</p>
                 <p className="text-2xl font-black text-red-500">
-                    -{expenses.toLocaleString()} $
+                    -{expenses.toLocaleString()} PLN
                 </p>
             </div>
         </div>

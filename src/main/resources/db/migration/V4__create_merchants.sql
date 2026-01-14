@@ -5,3 +5,5 @@ CREATE TABLE IF NOT EXISTS merchants (
   description TEXT,
   use_count INTEGER
 );
+
+CREATE EXTENSION IF NOT EXISTS pg_trgm;

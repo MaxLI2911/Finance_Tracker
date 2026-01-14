@@ -143,6 +143,17 @@ export const importTransactions = async (token, file) => {
   return response.json();
 };
 
+export const categorizeAllTransactions = async (token) => {
+  const res = await fetch(`${API_BASE}/api/transactions/categorize-all`, {
+    method: "PUT",
+    headers: {
+      "Authorization": `Bearer ${token}`,
+    }
+  });
+
+  return handleResponse(res);
+}
+
 export const getTags = async (token) => {
   const res = await fetch(`${API_BASE}/api/tags`, {
     headers: { Authorization: `Bearer ${token}` },

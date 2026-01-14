@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo } from "react";
-import { getTransactions, deleteTransaction, setLogoutCallback, updateTransaction, getTags } from "./api";
+import { getTransactions, deleteTransaction, setLogoutCallback, updateTransaction, getTags, categorizeAllTransactions } from "./api";
 import Login from "./components/Login";
 import Register from "./components/Register";
 import Transactions from "./components/Transactions";
@@ -34,6 +34,8 @@ export default function App() {
   const [editingTransaction, setEditingTransaction] = useState(null);
 
   const [isTagManagerOpen, setIsTagManagerOpen] = useState(false);
+
+  const [isAutoTagging, setIsAutoTagging] = useState(false);
 
   useEffect(() => {
     if (token) {
@@ -168,6 +170,23 @@ export default function App() {
     setTypeFilter("ALL");
   };
 
+  const handleAutoCategorize = async () => {
+    if (!window.confirm("Automatically categorize all uncategorized transactions?")) {
+      return;
+    }
+
+    try {
+      setIsAutoTagging(true);
+      await categorizeAllTransactions(token);
+      setRefreshKey(prev => prev + 1);
+      setTagsRefreshKey(prev => prev + 1);
+    } catch (err) {
+      alert("Auto-categorization failed: " + err.message);
+    } finally {
+      setIsAutoTagging(false);
+    }
+  };
+
   useEffect(() => {
     setLogoutCallback(handleLogout);
   }, []);
@@ -267,12 +286,27 @@ export default function App() {
                           </button>
                           <h2 className="text-2xl font-bold text-gray-800">Transaction History</h2>
                         </div>
-                        <button
-                            onClick={clearAllFilters}
-                            className="text-sm text-red-500 hover:text-red-700 underline"
-                        >
-                            Clear Filters
-                        </button>
+
+                        <div className="flex items-center gap-3">
+                          <button
+                            onClick={handleAutoCategorize}
+                            disabled={isAutoTagging}
+                            className={`text-sm font-medium px-3 py-2 rounded-lg border transition flex items-center gap-2
+                              ${isAutoTagging
+                                ? "bg-gray-200 text-gray-500 cursor-not-allowed"
+                                : "bg-indigo-50 text-indigo-600 border-indigo-200 hover:bg-indigo-100"
+                              }`}
+                          >
+                            🤖 {isAutoTagging ? "Categorizing…" : "Auto-categorize"}
+                          </button>
+
+                          <button
+                              onClick={clearAllFilters}
+                              className="text-sm text-red-500 hover:text-red-700 underline"
+                          >
+                              Clear Filters
+                          </button>
+                        </div>
                       </div>
 
                       <div className="bg-white p-4 rounded-xl shadow-sm border border-gray-200 mb-6 space-y-4">

@@ -104,6 +104,11 @@ public class TransactionController {
         return service.importTransactions(user, file);
     }
 
+    @PutMapping("/categorize-all")
+    public int categorizeAll(@AuthenticationPrincipal User user) {
+        return service.categorizeAll(user);
+    }
+
     @PutMapping
     public TransactionDTO update(@AuthenticationPrincipal User user, @RequestBody TransactionDTO dto) {
         return service.update(user, dto);
@@ -112,5 +117,10 @@ public class TransactionController {
     @DeleteMapping("/{id}")
     public void delete(@AuthenticationPrincipal User user, @PathVariable Long id) {
         service.delete(user, id);
+    }
+
+    @DeleteMapping
+    public void deleteAll(@AuthenticationPrincipal User user) {
+        service.deleteAll(user);
     }
 }

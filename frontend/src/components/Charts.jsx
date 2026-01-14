@@ -9,6 +9,7 @@ export default function Charts({ token }) {
 
   const [selectedYear, setSelectedYear] = useState(currentYear);
   const [selectedMonth, setSelectedMonth] = useState(null); // null = all months
+  const [hideUncategorized, setHideUncategorized] = useState(false);
 
   const [tagSpendings, setTagSpendings] = useState([]);
   const [tagEarnings, setTagEarnings] = useState([]);
@@ -62,7 +63,7 @@ export default function Charts({ token }) {
   useEffect(() => {
     refreshSpendingsByTag();
     refreshEarningsByTag();
-  }, [token, selectedYear, selectedMonth]);
+  }, [token, selectedYear, selectedMonth, hideUncategorized]);
 
 
   useEffect(() => {
@@ -88,7 +89,7 @@ export default function Charts({ token }) {
 
   return (
     <div>
-      <h2 className="text-xl font-semibold mb-2">Transactions</h2>
+      <h2 className="text-xl font-semibold mb-2">Analytics</h2>
       {/* <pre className="bg-gray-100 p-4 rounded">
         {JSON.stringify(monthlySpendings, null, 2)}
       </pre> */}
@@ -96,6 +97,7 @@ export default function Charts({ token }) {
         token={token}
         onImportSuccess={handleImportSuccess}
       /> */}
+      {/* Year and month selectors */}
       <div className="flex gap-4 mb-6">
         <div>
           <label className="block text-sm font-medium mb-1">Year</label>
@@ -122,11 +124,55 @@ export default function Charts({ token }) {
             ))}
           </select>
         </div>
+
+        <div className="flex items-center gap-2">
+          <input
+            type="checkbox"
+            id="hideUncategorized"
+            checked={hideUncategorized}
+            onChange={(e) => setHideUncategorized(e.target.checked)}
+            className="h-4 w-4 text-indigo-600 border-gray-300 rounded focus:ring-indigo-500"
+          />
+          <label htmlFor="hideUncategorized" className="text-sm font-medium text-gray-700">
+            Hide Uncategorized
+          </label>
+        </div>
       </div>
 
-      <TagPieChart title="Spendings by Tag" data={tagSpendings}/>
-      <TagPieChart title="Earnings by Tag" data={tagEarnings}/>
-      <MonthlyBarChart title="Monthly Transactions" spendings={monthlySpendings} earnings={monthlyEarnings}/>
+      <div className="space-y-6">
+        {/* Spendings by Tag */}
+        <div className="shadow-sm rounded-xl border border-gray-200 bg-white">
+          <div className="bg-gray-50 px-4 py-3 text-xs font-bold text-gray-500 uppercase border-b rounded-t-xl">
+            Spendings by Tag
+          </div>
+          <div className="p-4">
+            <TagPieChart data={tagSpendings} />
+          </div>
+        </div>
+
+        {/* Earnings by Tag */}
+        <div className="shadow-sm rounded-xl border border-gray-200 bg-white">
+          <div className="bg-gray-50 px-4 py-3 text-xs font-bold text-gray-500 uppercase border-b rounded-t-xl">
+            Earnings by Tag
+          </div>
+          <div className="p-4">
+            <TagPieChart data={tagEarnings} />
+          </div>
+        </div>
+
+        {/* Monthly */}
+        <div className="shadow-sm rounded-xl border border-gray-200 bg-white">
+          <div className="bg-gray-50 px-4 py-3 text-xs font-bold text-gray-500 uppercase border-b rounded-t-xl">
+            Monthly Transactions
+          </div>
+          <div className="p-4">
+            <MonthlyBarChart
+              spendings={monthlySpendings}
+              earnings={monthlyEarnings}
+            />
+          </div>
+        </div>
+      </div>
     </div>
   );
 }

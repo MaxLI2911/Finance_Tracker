@@ -8,46 +8,68 @@ import {
 } from "recharts";
 
 const COLORS = [
-  "#3b82f6", // blue
-  "#22c55e", // green
-  "#f97316", // orange
-  "#ef4444", // red
-  "#a855f7",  // purple
-  "#FFEA00", // yellow
-  "#964B00", // brown
-  "#ff0090" // magenta
+  "#3b82f6",
+  "#22c55e",
+  "#f97316",
+  "#ef4444",
+  "#a855f7",
+  "#FFEA00",
+  "#964B00",
+  "#ff0090"
 ];
 
-export default function TagPieChart({ title, data }) {
-  return (
-    <div className="w-full bg-white rounded-xl shadow p-4 mb-6">
-      <h2 className="text-lg font-semibold mb-2">{title}</h2>
+const formatCurrency = (value) =>
+  `${value.toLocaleString(undefined, { maximumFractionDigits: 2 })} PLN`;
 
-      <div className="w-full h-80">
-        <ResponsiveContainer width="100%" height="100%">
-          <PieChart>
-            <Pie
-              data={data}
-              dataKey="amount"
-              nameKey="tagName"
-              cx="50%"
-              cy="50%"
-              outerRadius={100}
-              label
-            >
-              {data.map((_, index) => (
-                <Cell
-                  key={index}
-                  fill={COLORS[index % COLORS.length]}
-                />
-              ))}
-            </Pie>
-
-            <Tooltip />
-            <Legend />
-          </PieChart>
-        </ResponsiveContainer>
+export default function TagPieChart({ data }) {
+  if (!data || data.length === 0) {
+    return (
+      <div className="h-80 flex items-center justify-center text-sm text-gray-400">
+        No data available
       </div>
+    );
+  }
+
+  return (
+    <div className="w-full h-80">
+      <ResponsiveContainer>
+        <PieChart>
+          <Pie
+            data={data}
+            dataKey="amount"
+            nameKey="tagName"
+            cx="50%"
+            cy="50%"
+            outerRadius={100}
+            label={({ percent }) => `${(percent * 100).toFixed(0)}%`}
+            isAnimationActive
+          >
+            {data.map((_, index) => (
+              <Cell
+                key={index}
+                fill={COLORS[index % COLORS.length]}
+                stroke="#fff"
+                strokeWidth={1}
+              />
+            ))}
+          </Pie>
+
+          <Tooltip
+            formatter={(value, _, { payload }) =>
+              [formatCurrency(value), payload.tagName]
+            }
+          />
+
+          <Legend
+            layout="vertical"
+            align="right"
+            verticalAlign="middle"
+            formatter={(value) => (
+              <span className="text-sm text-gray-700">{value}</span>
+            )}
+          />
+        </PieChart>
+      </ResponsiveContainer>
     </div>
   );
 }

@@ -78,3 +78,9 @@ Authorization: Bearer eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiJDbGFyayBLZW50IiwiaWF0IjoxN
 GET http://localhost:8080/api/transactions/2026/earnings
 Content-Type: application/json
 Authorization: Bearer eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiJDbGFyayBLZW50IiwiaWF0IjoxNzY4MjM1MDYzLCJleHAiOjE3NjgyMzg2NjN9.bfLa5v59puY8camxlmL0_XmuB28kzJMsBTaSXeAzJ4XMWpHf5lCnkHHK-xLJjWtxZUGUVqd82cF5JT0SWT2O4A
+
+### Delete all
+
+DELETE http://localhost:8080/api/transactions
+Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiJDbGFyayBLZW50IiwiaWF0IjoxNzY4NDEwMDI1LCJleHAiOjE3Njg0MTM2MjV9.aJ6vo0omAluEncoNW3N_GhFoM73FxJTPQkarMbARBtICdQ4zwCp4XhLMt_6PRiyJWrmOFC6-n7qBYjtCmIORMw

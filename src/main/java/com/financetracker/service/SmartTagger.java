@@ -27,7 +27,7 @@ public class SmartTagger {
 
         // Fall back to fuzzy matching similar merchants
         List<MerchantTagMapping> similar =
-            mappingRepo.findSimilarMerchants(user, description);
+            mappingRepo.findSimilarMerchants(user.getId(), description);
 
         if (!similar.isEmpty()) {
             return similar.get(0).getTag(); // Most common

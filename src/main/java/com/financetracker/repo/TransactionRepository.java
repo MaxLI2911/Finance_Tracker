@@ -18,7 +18,10 @@ import org.springframework.data.repository.query.Param;
 public interface TransactionRepository extends JpaRepository<Transaction, Long> {
     Optional<Transaction> findByUserAndDate(User user, OffsetDateTime date);
     Optional<Transaction> findByUserAndId(User user, Long id);
+    boolean existsByTagId(Long tagId);
     void deleteByUserAndId(User user, Long id);
+    void deleteAllByUser(User user);
+
 
     @Query("""
         SELECT t FROM Transaction t
@@ -94,6 +97,4 @@ public interface TransactionRepository extends JpaRepository<Transaction, Long> 
     ORDER BY EXTRACT(MONTH FROM t.date) ASC
     """)
     List<MonthGroupDTO> findEarningsByUserInYear(@Param("user") User user, @Param("year") Integer year);
-
-    boolean existsByTagId(Long tagId);
 }

@@ -49,7 +49,7 @@ export default function Transactions({ transactions, onDelete, onEdit }) {
                                 <div className="text-xs text-gray-400">{t.description}</div>
                             </td>
                             <td className={`p-4 text-sm text-right font-black ${t.isIncome ? 'text-green-600' : 'text-red-500'}`}>
-                                {t.isIncome ? '+' : '-'}{t.amount.toLocaleString()} $
+                                {t.isIncome ? '+' : '-'}{t.amount.toLocaleString()} PLN
                             </td>
                             <td className="p-4 text-center">
                                 <div className="flex justify-center gap-2">

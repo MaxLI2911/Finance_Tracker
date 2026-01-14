@@ -14,15 +14,17 @@ public interface MerchantTagMappingRepository extends JpaRepository<MerchantTagM
     Optional<MerchantTagMapping> findByUserAndDescriptionIgnoreCase(User user, String description);
 
     @Query(value = """
-        SELECT * FROM merchant_tag_mapping m
-        WHERE m.user = :user
+        SELECT m.*
+        FROM merchants m
+        JOIN tags t ON t.id = m.tag_id
+        WHERE m.user_id = :userId
         AND similarity(LOWER(m.description), LOWER(:description)) > 0.3
-        AND m.tagName != 'Uncategorized'
+        AND t.name <> 'Uncategorized'
         ORDER BY similarity(LOWER(m.description), LOWER(:description)) DESC
         LIMIT 5
         """, nativeQuery = true)
     List<MerchantTagMapping> findSimilarMerchants(
-        @Param("user") User user,
+        @Param("userId") Long userId,
         @Param("description") String description
     );
 }
