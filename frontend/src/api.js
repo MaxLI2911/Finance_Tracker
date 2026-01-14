@@ -103,6 +103,18 @@ export const createTransaction = async (token, transaction) => {
   return handleResponse(res);
 };
 
+export const updateTransaction = async (token, transaction) => {
+  const res = await fetch(`${API_BASE}/api/transactions`, {
+    method: "PUT",
+    headers: {
+      "Content-Type": "application/json",
+      "Authorization": `Bearer ${token}`,
+    },
+    body: JSON.stringify(transaction),
+  });
+  return handleResponse(res);
+};
+
 export const deleteTransaction = async (token, id) => {
   const res = await fetch(`${API_BASE}/api/transactions/${id}`, {
     method: "DELETE",

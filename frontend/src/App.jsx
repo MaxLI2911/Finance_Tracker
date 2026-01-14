@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo } from "react";
-import { getTransactions, deleteTransaction, setLogoutCallback } from "./api";
+import { getTransactions, deleteTransaction, setLogoutCallback, updateTransaction } from "./api";
 import Login from "./components/Login";
 import Register from "./components/Register";
 import Transactions from "./components/Transactions";
@@ -10,6 +10,7 @@ import Navbar from "./components/Navbar";
 import ImportTransactions from "./components/ImportTransactions";
 import Charts from "./components/Charts"
 import Taxes from "./components/Taxes";
+import EditTransactionModal from "./components/EditTransaction";
 
 export default function App() {
   const [token, setToken] = useState(localStorage.getItem("token"));
@@ -25,6 +26,8 @@ export default function App() {
   const [typeFilter, setTypeFilter] = useState("ALL");
 
   const [showImport, setShowImport] = useState(false);
+
+  const [editingTransaction, setEditingTransaction] = useState(null);
 
   useEffect(() => {
     if (token) {
@@ -114,6 +117,16 @@ export default function App() {
     }
   };
 
+  const handleUpdateTransaction = async (updatedData) => {
+    try {
+      await updateTransaction(token, updatedData);
+      setEditingTransaction(null);
+      setRefreshKey(prev => prev + 1);
+    } catch (err) {
+      alert("Failed to update: " + err.message);
+    }
+  };
+
   const handleLogin = (jwt) => {
     setToken(jwt);
     localStorage.setItem("token", jwt);
@@ -140,6 +153,14 @@ export default function App() {
   return (
       <div className="min-h-screen bg-gray-50 font-sans">
         <Navbar token={token} onLogout={handleLogout} currentView={view} setView={setView} />
+
+        <EditTransactionModal
+            isOpen={!!editingTransaction}
+            transaction={editingTransaction}
+            onClose={() => setEditingTransaction(null)}
+            onSave={handleUpdateTransaction}
+            availableTags={uniqueTags}
+        />
 
         <div className="p-4 max-w-4xl mx-auto">
           {!token ? (
@@ -188,6 +209,7 @@ export default function App() {
                       <Transactions
                           transactions={recentTransactions}
                           onDelete={handleDeleteTransaction}
+                          onEdit={(t) => setEditingTransaction(t)}
                       />
                     </>
                 )}
@@ -318,6 +340,7 @@ export default function App() {
                       <Transactions
                           transactions={filteredTransactions}
                           onDelete={handleDeleteTransaction}
+                          onEdit={(t) => setEditingTransaction(t)}
                       />
 
                       {filteredTransactions.length === 0 && (
