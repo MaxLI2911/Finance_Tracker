@@ -103,6 +103,18 @@ export const createTransaction = async (token, transaction) => {
   return handleResponse(res);
 };
 
+export const updateTransaction = async (token, transaction) => {
+  const res = await fetch(`${API_BASE}/api/transactions`, {
+    method: "PUT",
+    headers: {
+      "Content-Type": "application/json",
+      "Authorization": `Bearer ${token}`,
+    },
+    body: JSON.stringify(transaction),
+  });
+  return handleResponse(res);
+};
+
 export const deleteTransaction = async (token, id) => {
   const res = await fetch(`${API_BASE}/api/transactions/${id}`, {
     method: "DELETE",
@@ -129,4 +141,43 @@ export const importTransactions = async (token, file) => {
   }
 
   return response.json();
+};
+
+export const getTags = async (token) => {
+  const res = await fetch(`${API_BASE}/api/tags`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  return handleResponse(res);
+};
+
+export const createTag = async (token, name) => {
+  const res = await fetch(`${API_BASE}/api/tags`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "Authorization": `Bearer ${token}`,
+    },
+    body: JSON.stringify({ name }),
+  });
+  return handleResponse(res);
+};
+
+export const updateTag = async (token, id, name) => {
+  const res = await fetch(`${API_BASE}/api/tags`, {
+    method: "PUT",
+    headers: {
+      "Content-Type": "application/json",
+      "Authorization": `Bearer ${token}`,
+    },
+    body: JSON.stringify({ id, name }),
+  });
+  return handleResponse(res);
+};
+
+export const deleteTag = async (token, id) => {
+  const res = await fetch(`${API_BASE}/api/tags/${id}`, {
+    method: "DELETE",
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  return handleResponse(res);
 };

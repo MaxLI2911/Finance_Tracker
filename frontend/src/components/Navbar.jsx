@@ -2,7 +2,8 @@ export default function Navbar({ token, onLogout, currentView, setView }) {
     const views = [
         { id: "dashboard", label: "Dashboard" },
         { id: "history", label: "Transactions" },
-        { id: "charts", label: "Analytics" }
+        { id: "charts", label: "Analytics" },
+        { id: "taxes", label: "Taxes" }
     ];
 
     return (
