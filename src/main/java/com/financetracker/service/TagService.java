@@ -23,6 +23,18 @@ public class TagService {
         this.transactionRepo = transactionRepo;
     }
 
+    @Transactional
+    public Tag getOrCreateTag(User user, String name) {
+        return repo.findByUserAndName(user, name)
+            .orElseGet(() -> {
+                Tag tag = new Tag();
+                tag.setName(name);
+                tag.setUser(user);
+                return repo.save(tag);
+            });
+    }
+
+    @Transactional
     public TagDTO create(User user, TagDTO dto) {
         if (dto.getId() != null) {
             throw new BadRequestException("Tag ID must be null when creating");
@@ -34,19 +46,23 @@ public class TagService {
         return TagDTO.from(t);
     }
 
+    @Transactional
     public TagDTO update(User user, TagDTO dto) {
-        Tag existingTag = repo.findByUserAndId(user, dto.getId())
+        Tag tag = repo.findByUserAndId(user, dto.getId())
                 .orElseThrow(() -> new ResourceNotFoundException("Tag not found"));
 
+        if (tag.getName().equals("Uncategorized"))
+            throw new BadRequestException("Tag 'Uncategorized' cannot be modified");
+
         repo.findByUserAndName(user, dto.getName()).ifPresent(found -> {
-            if (!found.getId().equals(existingTag.getId())) {
+            if (!found.getId().equals(tag.getId())) {
                 throw new ConflictException("Tag name already exists");
             }
         });
 
-        existingTag.setName(dto.getName());
-        repo.save(existingTag);
-        return TagDTO.from(existingTag);
+        tag.setName(dto.getName());
+        repo.save(tag);
+        return TagDTO.from(tag);
     }
 
     public TagDTO get(User user, Long id) {
@@ -60,9 +76,11 @@ public class TagService {
 
     @Transactional
     public void delete(User user, Long id) {
-        if (transactionRepo.existsByTagId(id)) {
-            throw new ConflictException("Cannot delete this tag because it is assigned to existing transactions. Please reassign or delete the transactions first.");
-        }
+        Tag tag = repo.findByUserAndId(user, id)
+                .orElseThrow(() -> new ResourceNotFoundException("Tag not found"));
+        if (tag.getName().equals("Uncategorized"))
+            throw new BadRequestException("Tag 'Uncategorized' cannot be deleted");
+        transactionRepo.reassignTags(tag, getOrCreateTag(user, "Uncategorized"));
 
         repo.deleteByUserAndId(user, id);
     }

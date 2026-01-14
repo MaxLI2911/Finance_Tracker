@@ -18,6 +18,25 @@ const COLORS = [
   "#ff0090"
 ];
 
+const COLOR_UNCATEGORIZED = "#A9A9A9";
+
+function assignColors(data) {
+  // Filter out uncategorized tags
+  const categorizedTags = data.filter(tag => tag.tagName != 'Uncategorized');
+
+  // Create a stable mapping from tagId → color
+  const tagIdToColor = {};
+  categorizedTags.forEach((tag, index) => {
+    tagIdToColor[tag.tagId] = COLORS[index % COLORS.length];
+  });
+
+  // Map the data to include color
+  return data.map(tag => ({
+    ...tag,
+    color: tag.tagName != 'Uncategorized' ? tagIdToColor[tag.tagId] : COLOR_UNCATEGORIZED
+  }));
+}
+
 const formatCurrency = (value) =>
   `${value.toLocaleString(undefined, { maximumFractionDigits: 2 })} PLN`;
 
@@ -29,6 +48,8 @@ export default function TagPieChart({ data }) {
       </div>
     );
   }
+
+  data = assignColors(data);
 
   return (
     <div className="w-full h-80">
@@ -44,10 +65,10 @@ export default function TagPieChart({ data }) {
             label={({ percent }) => `${(percent * 100).toFixed(0)}%`}
             isAnimationActive
           >
-            {data.map((_, index) => (
+            {data.map((tag, index) => (
               <Cell
                 key={index}
-                fill={COLORS[index % COLORS.length]}
+                fill={tag.color}
                 stroke="#fff"
                 strokeWidth={1}
               />

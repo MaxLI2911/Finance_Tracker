@@ -229,7 +229,7 @@ export default function App() {
                             onClick={() => setIsTagManagerOpen(true)}
                             className="text-xs font-bold text-blue-600 bg-blue-50 px-3 py-1 rounded-full hover:bg-blue-100 transition flex items-center gap-1 border border-blue-100"
                         >
-                            <span>⚙️</span> Manage Categories
+                            <span>⚙️</span> Manage Tags
                         </button>
                       </div>
                       <AddTransaction token={token} onTransactionAdded={handleTransactionAdded} availableTags={uniqueTags}/>

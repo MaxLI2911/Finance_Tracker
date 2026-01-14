@@ -53,11 +53,12 @@ export const getTransactions = async (token) => {
   return handleResponse(res);
 };
 
-export const getSpendingsByTag = async (token, year, month) => {
+export const getSpendingsByTag = async (token, year, month, hideUncategorized) => {
   // Build URL with only the parameters that have values
   const params = new URLSearchParams();
   if (year) params.append('year', year);
   if (month) params.append('month', month);
+  params.append('hideUncategorized', hideUncategorized);
 
   const res = await fetch(`${API_BASE}/api/transactions/spendings?${params}`, {
     headers: { Authorization: `Bearer ${token}` },
@@ -65,11 +66,12 @@ export const getSpendingsByTag = async (token, year, month) => {
   return handleResponse(res);
 };
 
-export const getEarningsByTag = async (token, year, month) => {
+export const getEarningsByTag = async (token, year, month, hideUncategorized) => {
   // Build URL with only the parameters that have values
   const params = new URLSearchParams();
   if (year) params.append('year', year);
   if (month) params.append('month', month);
+  params.append('hideUncategorized', hideUncategorized);
 
   const res = await fetch(`${API_BASE}/api/transactions/earnings?${params}`, {
     headers: { Authorization: `Bearer ${token}` },

@@ -5,7 +5,6 @@ import TagPieChart from "./TagPieChart";
 
 export default function Charts({ token }) {
   const currentYear = new Date().getFullYear();
-  const currentMonth = new Date().getMonth() + 1; // JavaScript months are 0-indexed
 
   const [selectedYear, setSelectedYear] = useState(currentYear);
   const [selectedMonth, setSelectedMonth] = useState(null); // null = all months
@@ -37,13 +36,13 @@ export default function Charts({ token }) {
   };
 
   const refreshSpendingsByTag = () => {
-    getSpendingsByTag(token, selectedYear, selectedMonth)
+    getSpendingsByTag(token, selectedYear, selectedMonth, hideUncategorized)
       .then(setTagSpendings)
       .catch(err => setError(err.message));
   }
 
   const refreshEarningsByTag = () => {
-    getEarningsByTag(token, selectedYear, selectedMonth)
+    getEarningsByTag(token, selectedYear, selectedMonth, hideUncategorized)
       .then(setTagEarnings)
       .catch(err => setError(err.message));
   }
@@ -82,7 +81,7 @@ export default function Charts({ token }) {
   if (error) {
     return (
       <div className="text-red-600 p-4 bg-red-50 rounded">
-        Error: {error}
+        {error}
       </div>
     );
   }

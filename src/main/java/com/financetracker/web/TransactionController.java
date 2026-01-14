@@ -64,20 +64,22 @@ public class TransactionController {
     public List<TagGroupDTO> getSpendingsPerTag(
         @AuthenticationPrincipal User user,
         @RequestParam(required = false) Integer year,
-        @RequestParam(required = false) Integer month
+        @RequestParam(required = false) Integer month,
+        @RequestParam(required = false) Boolean hideUncategorized
     ) {
         year = (year != null) ? year : Year.now().getValue();
-        return service.getSpendingsPerTag(user, year, month);
+        return service.getSpendingsPerTag(user, year, month, hideUncategorized != null ? hideUncategorized : false);
     }
 
     @GetMapping("/earnings")
     public List<TagGroupDTO> getEarningsPerTag(
         @AuthenticationPrincipal User user,
         @RequestParam(required = false)  Integer year,
-        @RequestParam(required = false) Integer month
+        @RequestParam(required = false) Integer month,
+        @RequestParam(required = false) Boolean hideUncategorized
     ) {
         year = (year != null) ? year : Year.now().getValue();
-        return service.getEarningsPerTag(user, year, month);
+        return service.getEarningsPerTag(user, year, month, hideUncategorized != null ? hideUncategorized : false);
     }
 
     @GetMapping("/{year}/spendings")

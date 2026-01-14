@@ -57,9 +57,15 @@ public class TransactionService {
         if (dto.getId() != null) {
             throw new BadRequestException("Transaction ID must be null when creating");
         }
-        Tag tag = getOrCreateTag(user, dto.getTagName());
         if (transactionRepo.findDuplicateTransaction(user, dto.getAmount(), dto.getDescription(), dto.getIsIncome(), dto.getTagName(), dto.getDate()).isPresent()) {
             throw new ConflictException("Transaction already exists");
+        }
+        if (dto.getTagName() == null || dto.getTagName().equals("")) {
+            dto.setTagName("Uncategorized");
+        }
+        Tag tag = getOrCreateTag(user, dto.getTagName());
+        if (!tag.getName().equals("Uncategorized")) {
+            autoTagger.learnFromUser(user, dto.getDescription(), tag);
         }
         Transaction saved = transactionRepo.save(TransactionDTO.toTransaction(dto, user, tag));
         return TransactionDTO.from(saved);
@@ -83,7 +89,7 @@ public class TransactionService {
         t.setIsIncome(dto.getIsIncome());
         t.setDescription(dto.getDescription());
         Tag tag = getOrCreateTag(user, dto.getTagName());
-        if (!tag.getName().equals("Uncategorized")) {
+        if (!tag.getName().equals("Uncategorized") && !t.getTag().getName().equals(tag.getName())) {
             autoTagger.learnFromUser(user, t.getDescription(), tag);
         }
         t.setTag(tag);
@@ -120,7 +126,7 @@ public class TransactionService {
         Tag tag = tagRepo.findByUserAndId(user, tagId)
                 .orElseThrow(() -> new ResourceNotFoundException("Tag not found"));
 
-        if (!tag.getName().equals("Uncategorized")) {
+        if (!tag.getName().equals("Uncategorized") && !t.getTag().getName().equals(tag.getName())) {
             autoTagger.learnFromUser(user, t.getDescription(), tag);
         }
         t.setTag(tag);
@@ -129,12 +135,12 @@ public class TransactionService {
         return TransactionDTO.from(saved);
     }
 
-    public List<TagGroupDTO> getSpendingsPerTag(User user, Integer year, Integer month) {
-        return transactionRepo.findSpendingsByUserGroupedByTag(user, year, month);
+    public List<TagGroupDTO> getSpendingsPerTag(User user, Integer year, Integer month, boolean hideUncategorized) {
+        return transactionRepo.findSpendingsByUserGroupedByTag(user.getId(), year, month, hideUncategorized);
     }
 
-    public List<TagGroupDTO> getEarningsPerTag(User user, Integer year, Integer month) {
-        return transactionRepo.findEarningsByUserGroupedByTag(user, year, month);
+    public List<TagGroupDTO> getEarningsPerTag(User user, Integer year, Integer month, boolean hideUncategorized) {
+        return transactionRepo.findEarningsByUserGroupedByTag(user.getId(), year, month, hideUncategorized);
     }
 
     public List<MonthGroupDTO> getSpendingsInYear(User user, Integer year) {
@@ -149,13 +155,7 @@ public class TransactionService {
     public int importTransactions(User user, MultipartFile file) throws IOException {
         List<Transaction> transactions = new ArrayList<>();
 
-        Tag uncategorizedTag = tagRepo.findByUserAndName(user, "Uncategorized")
-            .orElseGet(() -> {
-                Tag tag = new Tag();
-                tag.setUser(user);
-                tag.setName("Uncategorized");
-                return tagRepo.save(tag);
-            });
+        Tag uncategorizedTag = getOrCreateTag(user, "Uncategorized");
 
         InputStream is = file.getInputStream();
         BufferedReader tempReader = new BufferedReader(new InputStreamReader(is, StandardCharsets.UTF_8));

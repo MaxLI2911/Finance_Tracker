@@ -1,0 +1,2 @@
+ALTER TABLE transactions
+ALTER COLUMN tag_id SET NOT NULL;

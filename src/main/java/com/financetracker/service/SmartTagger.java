@@ -41,6 +41,9 @@ public class SmartTagger {
             .findByUserAndDescriptionIgnoreCase(user, description)
             .orElse(new MerchantTagMapping(null, user, description, null, 0));
 
+        if (mapping.getTag() != null && mapping.getTag().getName() != tag.getName()) {
+            mapping.setUseCount(0);
+        }
         mapping.setTag(tag);
         mapping.setUseCount(mapping.getUseCount() + 1);
         mappingRepo.save(mapping);

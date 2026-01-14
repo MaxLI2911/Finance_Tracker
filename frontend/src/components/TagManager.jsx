@@ -82,7 +82,7 @@ export default function TagManagerModal({ isOpen, onClose, tags, token, onTagsUp
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 animate-fade-in px-4">
             <div className="bg-white p-6 rounded-xl shadow-xl w-full max-w-md max-h-[85vh] flex flex-col">
                 <div className="flex justify-between items-center mb-4">
-                    <h3 className="text-xl font-bold text-gray-800">Manage Categories</h3>
+                    <h3 className="text-xl font-bold text-gray-800">Manage Tags</h3>
                     <button onClick={onClose} className="text-gray-400 hover:text-gray-600 font-bold text-xl">
                         ✕
                     </button>
@@ -97,7 +97,7 @@ export default function TagManagerModal({ isOpen, onClose, tags, token, onTagsUp
                 <form onSubmit={handleAddTag} className="flex gap-2 mb-4">
                     <input
                         type="text"
-                        placeholder="Add new category..."
+                        placeholder="Add new tag..."
                         className="flex-1 border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 outline-none transition"
                         value={newTagName}
                         onChange={(e) => setNewTagName(e.target.value)}
