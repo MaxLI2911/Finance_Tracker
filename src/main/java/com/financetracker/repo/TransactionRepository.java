@@ -94,4 +94,6 @@ public interface TransactionRepository extends JpaRepository<Transaction, Long> 
     ORDER BY EXTRACT(MONTH FROM t.date) ASC
     """)
     List<MonthGroupDTO> findEarningsByUserInYear(@Param("user") User user, @Param("year") Integer year);
+
+    boolean existsByTagId(Long tagId);
 }
