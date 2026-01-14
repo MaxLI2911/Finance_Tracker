@@ -34,10 +34,12 @@ import com.financetracker.repo.TagRepository;
 public class TransactionService {
     private final TransactionRepository transactionRepo;
     private final TagRepository tagRepo;
+    private final SmartTagger autoTagger;
 
-    public TransactionService(TransactionRepository transactionRepo, TagRepository tagRepo) {
+    public TransactionService(TransactionRepository transactionRepo, TagRepository tagRepo, SmartTagger autoTagger) {
         this.transactionRepo = transactionRepo;
         this.tagRepo = tagRepo;
+        this.autoTagger = autoTagger;
     }
 
     @Transactional
@@ -81,7 +83,11 @@ public class TransactionService {
         t.setDate(dto.getDate());
         t.setIsIncome(dto.getIsIncome());
         t.setDescription(dto.getDescription());
-        t.setTag(getOrCreateTag(user, dto.getTagName()));
+        Tag tag = getOrCreateTag(user, dto.getTagName());
+        if (!tag.getName().equals("Uncategorized")) {
+            autoTagger.learnFromUser(user, t.getDescription(), tag);
+        }
+        t.setTag(tag);
 
         // 5) Save and return DTO
         Transaction saved = transactionRepo.save(t);
@@ -110,6 +116,9 @@ public class TransactionService {
         Tag tag = tagRepo.findByUserAndId(user, tagId)
                 .orElseThrow(() -> new ResourceNotFoundException("Tag not found"));
 
+        if (!tag.getName().equals("Uncategorized")) {
+            autoTagger.learnFromUser(user, t.getDescription(), tag);
+        }
         t.setTag(tag);
 
         Transaction saved = transactionRepo.save(t);
@@ -198,8 +207,6 @@ public class TransactionService {
             for (CSVRecord record : parser) {
                 Transaction txn = new Transaction();
                 txn.setUser(user);
-                txn.setTag(uncategorizedTag);
-
 
                 LocalDate date = LocalDate.parse(record.get(date_header),
                                  DateTimeFormatter.ofPattern("yyyy-MM-dd"));
@@ -226,7 +233,15 @@ public class TransactionService {
                 txn.setDescription(record.get(desc_header));
                 txn.setIsIncome(isIncome);
 
-                if (transactionRepo.findDuplicateTransaction(user, txn.getAmount(), txn.getDescription(), txn.getIsIncome(), uncategorizedTag.getName(), txn.getDate()).isEmpty()) {
+                Tag tag = autoTagger.suggestTag(user, desc_header);
+                if (tag == null) {
+                    tag = uncategorizedTag;
+                } else {
+                    autoTagger.learnFromUser(user, desc_header, tag);
+                }
+                txn.setTag(tag);
+
+                if (transactionRepo.findDuplicateTransaction(user, txn.getAmount(), txn.getDescription(), txn.getIsIncome(), tag.getName(), txn.getDate()).isEmpty()) {
                     transactions.add(txn);
                 }
             }
