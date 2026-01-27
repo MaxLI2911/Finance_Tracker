@@ -125,6 +125,14 @@ export const deleteTransaction = async (token, id) => {
   return handleResponse(res);
 };
 
+export const deleteAllTransactions = async (token) => {
+  const res = await fetch(`${API_BASE}/api/transactions`, {
+    method: "DELETE",
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  return handleResponse(res);
+};
+
 export const importTransactions = async (token, file) => {
   const formData = new FormData();
   formData.append("file", file);
@@ -189,6 +197,14 @@ export const updateTag = async (token, id, name) => {
 
 export const deleteTag = async (token, id) => {
   const res = await fetch(`${API_BASE}/api/tags/${id}`, {
+    method: "DELETE",
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  return handleResponse(res);
+};
+
+export const deleteAllTags = async (token) => {
+  const res = await fetch(`${API_BASE}/api/tags`, {
     method: "DELETE",
     headers: { Authorization: `Bearer ${token}` },
   });

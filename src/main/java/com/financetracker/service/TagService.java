@@ -84,4 +84,11 @@ public class TagService {
 
         repo.deleteByUserAndId(user, id);
     }
+
+    @Transactional
+    public void deleteAll(User user) {
+        Tag uncategorizedTag = getOrCreateTag(user, "Uncategorized");
+        transactionRepo.resetTransactionTags(uncategorizedTag);
+        repo.deleteAllByUser(user, uncategorizedTag);
+    }
 }

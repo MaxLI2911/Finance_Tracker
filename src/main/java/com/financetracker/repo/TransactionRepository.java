@@ -27,6 +27,10 @@ public interface TransactionRepository extends JpaRepository<Transaction, Long> 
     @Query("UPDATE Transaction t SET t.tag = :newTag WHERE t.tag = :oldTag")
     void reassignTags(@Param("oldTag") Tag oldTag, @Param("newTag") Tag newTag);
 
+    @Modifying(clearAutomatically = true) // Important: clears cache so entities refresh
+    @Query("UPDATE Transaction t SET t.tag = :uncategorizedTag")
+    void resetTransactionTags(@Param("uncategorizedTag") Tag uncategorizedTag);
+
     @Query("""
         SELECT t FROM Transaction t
         WHERE t.user = :user

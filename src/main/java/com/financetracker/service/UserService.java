@@ -2,17 +2,19 @@ package com.financetracker.service;
 
 import org.springframework.stereotype.Service;
 
+import com.financetracker.model.User;
+import com.financetracker.repo.UserRepository;
+
 // FOR NOW UNUSED!
 // I am not sure if still necessary since AuthController handles user creation.
-// Possibly may be used change username, password or remove an account
+// Possibly may be used to change username, password or remove an account
 @Service
 public class UserService {
-    // private final UserRepository repo;
+    private final UserRepository repo;
 
-    // public UserService(UserRepository repo) {
-    //     this.repo = repo;
-    // }
-
+    public UserService(UserRepository repo) {
+        this.repo = repo;
+    }
 
     // public UserDTO update(Long id, UserDTO data) {
     //     if (repo.findByUsername(data.getUsername()).isPresent()) {
@@ -30,7 +32,7 @@ public class UserService {
     //         .orElseThrow(() -> new ResourceNotFoundException("User not found")));
     // }
 
-    // public void delete(Long id) {
-    //     repo.deleteById(id);
-    // }
+    public void delete(User user) {
+        repo.delete(user);
+    }
 }

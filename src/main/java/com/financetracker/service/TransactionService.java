@@ -180,33 +180,27 @@ public class TransactionService {
             List<String> headers = parser.getHeaderNames();
             String unsupportedFormat = "Unsupported file format";
             String date_header = headers.stream()
-                                        .filter(item -> item.toLowerCase().contains("data"))
+                                        .filter(item -> item.toLowerCase().contains("data") ||
+                                                        item.toLowerCase().contains("date"))
                                         .findAny()
                                         .orElseThrow(() -> new BadRequestException(unsupportedFormat));
             String spending_header = headers.stream()
-                                        .filter(item -> {
-                                            return item.toLowerCase().contains("kwota") ||
-                                            item.toLowerCase().contains("obciążenia");
-                                        })
+                                        .filter(item -> item.toLowerCase().contains("kwota") ||
+                                                        item.toLowerCase().contains("obciążenia") ||
+                                                        item.toLowerCase().contains("amount"))
                                         .findAny()
                                         .orElseThrow(() -> new BadRequestException(unsupportedFormat));
             String earning_header = headers.stream()
-                                        .filter(item -> {
-                                            return item.toLowerCase().contains("kwota") ||
-                                            item.toLowerCase().contains("uznania");
-                                        })
+                                        .filter(item -> item.toLowerCase().contains("kwota") ||
+                                                        item.toLowerCase().contains("uznania") ||
+                                                        item.toLowerCase().contains("amount"))
                                         .findAny()
                                         .orElseThrow(() -> new BadRequestException(unsupportedFormat));
             String desc_header = headers.stream()
-                                        .filter(item -> item.toLowerCase().contains("opis"))
+                                        .filter(item -> item.toLowerCase().contains("opis") ||
+                                                        item.toLowerCase().contains("description"))
                                         .findAny()
                                         .orElseThrow(() -> new BadRequestException(unsupportedFormat));
-
-            System.out.println("Detected headers:");
-            System.out.println(date_header);
-            System.out.println(spending_header);
-            System.out.println(earning_header);
-            System.out.println("description: " + desc_header);
 
             for (CSVRecord record : parser) {
                 Transaction txn = new Transaction();
@@ -263,12 +257,10 @@ public class TransactionService {
 
         int count = 0;
         for (var t : transactions) {
-            if (t.getTag().getName().equals("Uncategorized")) {
-                Tag newTag = autoTagger.suggestTag(user, t.getDescription());
-                if (newTag != null) {
-                    t.setTag(newTag);
-                    count += 1;
-                }
+            Tag newTag = autoTagger.suggestTag(user, t.getDescription());
+            if (newTag != null) {
+                t.setTag(newTag);
+                count += 1;
             }
         }
 

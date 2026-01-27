@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo } from "react";
-import { getTransactions, deleteTransaction, setLogoutCallback, updateTransaction, getTags, categorizeAllTransactions } from "./api";
+import { getTransactions, deleteTransaction, setLogoutCallback, updateTransaction, getTags, categorizeAllTransactions, deleteAllTransactions, deleteAllTags } from "./api";
 import Login from "./components/Login";
 import Register from "./components/Register";
 import Transactions from "./components/Transactions";
@@ -187,6 +187,34 @@ export default function App() {
     }
   };
 
+  const handleDeleteAllTransactions = async () => {
+    if (!window.confirm("Are you sure you want to delete all your transactions?")) {
+      return;
+    }
+
+    try {
+      await deleteAllTransactions(token);
+      setRefreshKey(prev => prev + 1);
+      setTagsRefreshKey(prev => prev + 1);
+    } catch (err) {
+      alert("Deleting all transactions failed: " + err.message);
+    }
+  }
+
+  const handleDeleteAllTags = async () => {
+    if (!window.confirm("Are you sure you want to delete all your tags?")) {
+      return;
+    }
+
+    try {
+      await deleteAllTags(token);
+      setRefreshKey(prev => prev + 1);
+      setTagsRefreshKey(prev => prev + 1);
+    } catch (err) {
+      alert("Deleting all tags failed: " + err.message);
+    }
+  }
+
   useEffect(() => {
     setLogoutCallback(handleLogout);
   }, []);
@@ -224,12 +252,19 @@ export default function App() {
                 {view === "dashboard" && (
                     <>
                       <Analytics transactions={transactions} />
-                      <div className="flex justify-end mb-2">
+                      <div className="flex justify-end gap-2 mb-2">
                         <button
                             onClick={() => setIsTagManagerOpen(true)}
                             className="text-xs font-bold text-blue-600 bg-blue-50 px-3 py-1 rounded-full hover:bg-blue-100 transition flex items-center gap-1 border border-blue-100"
                         >
                             <span>⚙️</span> Manage Tags
+                        </button>
+
+                        <button
+                            onClick={() => handleDeleteAllTags()}
+                            className="text-xs font-bold text-blue-600 bg-blue-50 px-3 py-1 rounded-full hover:bg-blue-100 transition flex items-center gap-1 border border-blue-100"
+                        >
+                            Delete All Tags
                         </button>
                       </div>
                       <AddTransaction token={token} onTransactionAdded={handleTransactionAdded} availableTags={uniqueTags}/>
@@ -298,6 +333,14 @@ export default function App() {
                               }`}
                           >
                             🤖 {isAutoTagging ? "Categorizing…" : "Auto-categorize"}
+                          </button>
+
+                          <button
+                            onClick={handleDeleteAllTransactions}
+                            disabled={isAutoTagging}
+                            className="text-sm font-medium px-3 py-2 rounded-lg border transition flex items-center gap-2 bg-indigo-50 text-indigo-600 border-indigo-200 hover:bg-indigo-100"
+                          >
+                            Delete All Transactions
                           </button>
 
                           <button

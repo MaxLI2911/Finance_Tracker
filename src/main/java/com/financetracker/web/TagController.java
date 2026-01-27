@@ -52,5 +52,10 @@ public class TagController {
     public void delete(@AuthenticationPrincipal User user, @PathVariable Long id) {
         service.delete(user, id);
     }
+
+    @DeleteMapping
+    public void deleteAll(@AuthenticationPrincipal User user) {
+        service.deleteAll(user);
+    }
 }
 

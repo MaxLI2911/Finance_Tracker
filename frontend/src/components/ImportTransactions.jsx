@@ -40,9 +40,9 @@ export default function ImportTransactions({ token, onImportSuccess }) {
       <h3 className="text-lg font-bold text-gray-800 mb-4">Import CSV</h3>
 
       <div className="text-sm text-gray-500 mb-4 bg-gray-50 p-3 rounded border border-gray-100">
-        <p className="font-semibold">Required format (semicolon separator):</p>
-        <code className="block mt-1 text-xs">date;amount;description;tag</code>
-        <code className="block text-xs text-gray-400">2026-01-10;-50.00;Groceries;Food</code>
+        <p className="font-semibold">Example format (semicolon separator):</p>
+        <code className="block mt-1 text-xs">date;amount;description</code>
+        <code className="block text-xs text-gray-400">2026-01-10;-50.00;Groceries</code>
       </div>
 
       <div className="flex gap-2 items-center">

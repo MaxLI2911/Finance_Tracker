@@ -1,13 +1,16 @@
 package com.financetracker.web;
 
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.financetracker.model.User;
 import com.financetracker.service.UserService;
 
 // FOR NOW UNUSED!
 // I am not sure if still necessary since AuthController handles user creation.
-// Possibly may be used change username, password or remove an account
+// Possibly may be used to change username, password or remove an account
 @RestController
 @RequestMapping("api/me")
 public class UserController {
@@ -22,8 +25,8 @@ public class UserController {
     //     return service.update(user, username);
     // }
 
-    // @DeleteMapping("/{id}")
-    // public void delete(@AuthenticationPrincipal User user) {
-    //     service.delete(id);
-    // }
+    @DeleteMapping
+    public void delete(@AuthenticationPrincipal User user) {
+        service.delete(user);
+    }
 }
