@@ -41,7 +41,7 @@ public class TransactionController {
         return service.create(user, dto);
     }
 
-    @PostMapping("/{paymentId}/tags/{tagId}")
+    @PutMapping("/{paymentId}/tags/{tagId}")
     public TransactionDTO setTag(
         @AuthenticationPrincipal User user,
         @PathVariable Long paymentId,
@@ -74,7 +74,7 @@ public class TransactionController {
     @GetMapping("/earnings")
     public List<TagGroupDTO> getEarningsPerTag(
         @AuthenticationPrincipal User user,
-        @RequestParam(required = false)  Integer year,
+        @RequestParam(required = false) Integer year,
         @RequestParam(required = false) Integer month,
         @RequestParam(required = false) Boolean hideUncategorized
     ) {

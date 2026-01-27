@@ -12,6 +12,8 @@ import org.springframework.data.repository.query.Param;
 
 public interface MerchantTagMappingRepository extends JpaRepository<MerchantTagMapping, Long> {
     Optional<MerchantTagMapping> findByUserAndDescriptionIgnoreCase(User user, String description);
+    void deleteByUserAndDescription(User user, String description);
+    void deleteAllByUser(User user);
 
     @Query(value = """
         SELECT m.*

@@ -21,23 +21,27 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
 import com.financetracker.model.Transaction;
+import com.financetracker.model.MerchantTagMapping;
 import com.financetracker.model.Tag;
 import com.financetracker.model.User;
 import com.financetracker.dto.MonthGroupDTO;
 import com.financetracker.dto.TagGroupDTO;
 import com.financetracker.dto.TransactionDTO;
 import com.financetracker.repo.TransactionRepository;
+import com.financetracker.repo.MerchantTagMappingRepository;
 import com.financetracker.repo.TagRepository;
 
 @Service
 public class TransactionService {
     private final TransactionRepository transactionRepo;
     private final TagRepository tagRepo;
+    private final MerchantTagMappingRepository merchantRepo;
     private final SmartTagger autoTagger;
 
-    public TransactionService(TransactionRepository transactionRepo, TagRepository tagRepo, SmartTagger autoTagger) {
+    public TransactionService(TransactionRepository transactionRepo, TagRepository tagRepo, MerchantTagMappingRepository merchantRepo, SmartTagger autoTagger) {
         this.transactionRepo = transactionRepo;
         this.tagRepo = tagRepo;
+        this.merchantRepo = merchantRepo;
         this.autoTagger = autoTagger;
     }
 
@@ -110,17 +114,22 @@ public class TransactionService {
 
     @Transactional
     public void delete(User user, Long id) {
+        Transaction t = transactionRepo.findByUserAndId(user, id)
+            .orElseThrow(() -> new ResourceNotFoundException("Transaction not found"));
+
         transactionRepo.deleteByUserAndId(user, id);
+        merchantRepo.deleteByUserAndDescription(user, t.getDescription());
     }
 
     @Transactional
     public void deleteAll(User user) {
         transactionRepo.deleteAllByUser(user);
+        merchantRepo.deleteAllByUser(user);
     }
 
     @Transactional
-    public TransactionDTO setTag(User user, Long TransactionId, Long tagId) {
-        Transaction t = transactionRepo.findByUserAndId(user, TransactionId)
+    public TransactionDTO setTag(User user, Long transactionId, Long tagId) {
+        Transaction t = transactionRepo.findByUserAndId(user, transactionId)
                 .orElseThrow(() -> new ResourceNotFoundException("Transaction not found"));
 
         Tag tag = tagRepo.findByUserAndId(user, tagId)
@@ -235,8 +244,6 @@ public class TransactionService {
                 Tag tag = autoTagger.suggestTag(user, description);
                 if (tag == null) {
                     tag = uncategorizedTag;
-                } else {
-                    autoTagger.learnFromUser(user, description, tag);
                 }
                 txn.setTag(tag);
 

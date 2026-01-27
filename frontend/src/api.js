@@ -8,7 +8,7 @@ export const setLogoutCallback = (callback) => {
 
 const handleResponse = async (res) => {
   const contentType = res.headers.get("content-type");
-  if (res.status === 401) {
+  if (res.status === 401 || res.status === 403) {
     // Token is invalid/expired
     if (logoutCallback) {
       logoutCallback();
