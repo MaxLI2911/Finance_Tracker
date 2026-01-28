@@ -15,7 +15,7 @@ public class TransactionDTO {
     private BigDecimal amount;
     private OffsetDateTime date;
     private String tagName;
-    private Boolean isIncome;
+    private Boolean isIncome = false;
     private String description;
 
     public static TransactionDTO from(Transaction Transaction) {

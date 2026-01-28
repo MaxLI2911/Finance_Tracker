@@ -14,7 +14,7 @@ import java.time.OffsetDateTime;
 @NoArgsConstructor
 @EqualsAndHashCode(onlyExplicitlyIncluded = true)
 @Entity
-@Table(name = "Transactions")
+@Table(name = "transactions")
 public class Transaction {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -38,7 +38,6 @@ public class Transaction {
     @Column
     private String description;
 
-    @Column(name = "date", columnDefinition = "timestamptz")
     private OffsetDateTime date = OffsetDateTime.now();
 
     @PrePersist
